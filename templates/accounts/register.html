@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت‌نام در سامانه مدیریت پروژه</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+    <div class="auth-card" style="max-width: 500px;">
+        <div class="auth-header">
+            <h1>ایجاد حساب کاربری</h1>
+            <p>به تیم بپیوندید و پروژه‌ها را مدیریت کنید</p>
+        </div>
+
+        {% if form.errors %}
+            <div class="alert">لطفاً خطاهای فرم را بررسی و مجدداً تلاش کنید.</div>
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label>{{ form.first_name.label }}</label>
+                    {{ form.first_name }}
+                </div>
+                <div class="form-group">
+                    <label>{{ form.last_name.label }}</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label>{{ form.username.label }}</label>
+                {{ form.username }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.email.label }}</label>
+                {{ form.email }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.role_title.label }}</label>
+                {{ form.role_title }}
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>رمز عبور</label>
+                    {{ form.password1 }}
+                </div>
+                <div class="form-group">
+                    <label>تکرار رمز عبور</label>
+                    {{ form.password2 }}
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">تکمیل ثبت‌نام</button>
+        </form>
+
+        <div class="auth-footer">
+            قبلاً ثبت‌نام کرده‌اید؟ <a href="{% url 'accounts:login' %}">وارد شوید</a>
+        </div>
+    </div>
+</body>
+</html>

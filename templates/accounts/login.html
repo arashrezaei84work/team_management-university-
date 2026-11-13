@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود به سامانه مدیریت پروژه</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>ورود به سامانه</h1>
+            <p>مدیریت هوشمند وظایف و پروژه‌های تیمی</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label>نام کاربری</label>
+                {{ form.username }}
+            </div>
+            <div class="form-group">
+                <label>رمز عبور</label>
+                {{ form.password }}
+            </div>
+            <button type="submit" class="btn-primary">ورود به حساب کاربری</button>
+        </form>
+
+        <div class="auth-footer">
+            هنوز عضو نشده‌اید؟ <a href="{% url 'accounts:register' %}">ثبت‌نام در سامانه</a>
+        </div>
+    </div>
+</body>
+</html>
