@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}سامانه مدیریت وظایف و پروژه‌های تیمی{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- سایدبار راست -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">T</div>
+                <h2>تسک‌منیجر تیمی</h2>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{% url 'projects:dashboard' %}" class="nav-link active">
+                        <span>📊</span> داشبورد و پروژه‌ها
+                    </a>
+                </li>
+                {% if user.is_staff %}
+                <li class="nav-item">
+                    <a href="/admin/" target="_blank" class="nav-link">
+                        <span>⚙️</span> پنل مدیریت کل
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="user-box">
+                <div class="user-info">
+                    <div class="avatar-circle">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                    <div class="user-meta">
+                        <h4>{{ user.get_full_name|default:user.username }}</h4>
+                        <span>{{ user.profile.role_title|default:"عضو تیم" }}</span>
+                    </div>
+                </div>
+                <a href="{% url 'accounts:logout' %}" class="logout-btn">خروج</a>
+            </div>
+        </aside>
+
+        <!-- محتوای اصلی صفحه -->
+        <main class="main-content">
+            {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="msg-alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

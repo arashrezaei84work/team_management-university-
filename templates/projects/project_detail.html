@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }} | برد کانبان{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <h1>{{ project.title }}</h1>
+        <p>{{ project.description|default:"برد مدیریت وظایف و پیگیری وضعیت تسک‌های پروژه" }}</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        {% if user == project.owner %}
+        <button class="btn btn-outline" onclick="openModal('addMemberModal')">
+            👤 + افزودن عضو به تیم
+        </button>
+        {% endif %}
+        <button class="btn btn-primary" onclick="openModal('newTaskModal')">
+            + ایجاد وظیفه جدید
+        </button>
+    </div>
+</div>
+
+<!-- نوار اطلاعات اعضای تیم و پیشرفت -->
+<div class="stat-card" style="margin-bottom: 24px; padding: 16px 22px; flex-wrap: wrap; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="color: var(--text-muted); font-size: 0.88rem;">اعضای تیم پروژه:</span>
+        {% for member in project.members.all %}
+            <span class="badge badge-completed" style="font-size: 0.8rem;">
+                {{ member.get_full_name|default:member.username }}
+            </span>
+        {% endfor %}
+    </div>
+    <div style="min-width: 220px;">
+        <div class="progress-header">
+            <span>پیشرفت کل</span>
+            <span id="project-progress-text">{{ project.progress_percentage }}%</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="project-progress-bar" style="width: {{ project.progress_percentage }}%;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- برد کانبان ۴ ستونه -->
+<div class="kanban-board">
+    <!-- ستون ۱: برای انجام -->
+    <div class="kanban-column" data-status="todo">
+        <div class="column-header" style="border-color: #94a3b8;">
+            <h3>📝 برای انجام</h3>
+            <span class="task-count">{{ todo_tasks.count }}</span>
+        </div>
+        <div class="task-list" id="col-todo">
+            {% for task in todo_tasks %}
+                {% include 'projects/partials/task_card.html' with task=task %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ستون ۲: در حال انجام -->
+    <div class="kanban-column" data-status="in_progress">
+        <div class="column-header" style="border-color: #38bdf8;">
+            <h3>⚡ در حال انجام</h3>
+            <span class="task-count">{{ in_progress_tasks.count }}</span>
+        </div>
+        <div class="task-list" id="col-in_progress">
+            {% for task in in_progress_tasks %}
+                {% include 'projects/partials/task_card.html' with task=task %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ستون ۳: در انتظار بررسی -->
+    <div class="kanban-column" data-status="review">
+        <div class="column-header" style="border-color: #f59e0b;">
+            <h3>🔍 در انتظار بررسی</h3>
+            <span class="task-count">{{ review_tasks.count }}</span>
+        </div>
+        <div class="task-list" id="col-review">
+            {% for task in review_tasks %}
+                {% include 'projects/partials/task_card.html' with task=task %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ستون ۴: انجام شده -->
+    <div class="kanban-column" data-status="done">
+        <div class="column-header" style="border-color: #10b981;">
+            <h3>✅ انجام شده</h3>
+            <span class="task-count">{{ done_tasks.count }}</span>
+        </div>
+        <div class="task-list" id="col-done">
+            {% for task in done_tasks %}
+                {% include 'projects/partials/task_card.html' with task=task %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- مودال ثبت تسک جدید -->
+<div class="modal-overlay" id="newTaskModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>تعریف وظیفه جدید در پروژه</h3>
+            <button class="close-modal" onclick="closeModal('newTaskModal')">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'tasks:create_task' project.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>عنوان وظیفه</label>
+                {{ task_form.title }}
+            </div>
+            <div class="form-group">
+                <label>توضیحات</label>
+                {{ task_form.description }}
+            </div>
+            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label>مسئول انجام</label>
+                    {{ task_form.assigned_to }}
+                </div>
+                <div>
+                    <label>اولویت</label>
+                    {{ task_form.priority }}
+                </div>
+            </div>
+            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label>مهلت انجام</label>
+                    {{ task_form.due_date }}
+                </div>
+                <div>
+                    <label>فایل پیوست (اختیاری)</label>
+                    {{ task_form.attachment }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                ثبت وظیفه در برد
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- مودال افزودن عضو به تیم -->
+<div class="modal-overlay" id="addMemberModal">
+    <div class="modal-box" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3>افزودن هم‌تیمی به پروژه</h3>
+            <button class="close-modal" onclick="closeModal('addMemberModal')">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'projects:add_member' project.pk %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>نام کاربری (Username) فرد مورد نظر</label>
+                <input type="text" name="username" class="form-input" placeholder="مثال: ali_dev" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                افزودن به تیم
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

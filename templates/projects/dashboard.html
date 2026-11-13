@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}داشبورد | مدیریت پروژه{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <h1>سلام، {{ user.first_name|default:user.username }} 👋</h1>
+        <p>خلاصه وضعیت پروژه‌ها و وظایف اختصاص‌یافته به شما در یک نگاه</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('newProjectModal')">
+        + تعریف پروژه جدید
+    </button>
+</div>
+
+<!-- کارت‌های آمار -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>کل پروژه‌های من</span>
+            <h3>{{ projects.count }}</h3>
+        </div>
+        <span style="font-size: 2rem;">📁</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>تسک‌های برای انجام</span>
+            <h3 style="color: #f59e0b;">{{ todo_count }}</h3>
+        </div>
+        <span style="font-size: 2rem;">📝</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>در حال انجام</span>
+            <h3 style="color: #38bdf8;">{{ in_progress_count }}</h3>
+        </div>
+        <span style="font-size: 2rem;">⚡</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>تسک‌های تکمیل‌شده</span>
+            <h3 style="color: #10b981;">{{ done_count }}</h3>
+        </div>
+        <span style="font-size: 2rem;">✅</span>
+    </div>
+</div>
+
+<!-- لیست پروژه‌ها -->
+<h2 style="margin-bottom: 18px; font-size: 1.2rem;">پروژه‌های فعال تیم</h2>
+
+{% if projects %}
+<div class="projects-grid">
+    {% for project in projects %}
+    <div class="project-card">
+        <div>
+            <div class="project-top">
+                <a href="{% url 'projects:project_detail' project.pk %}" style="text-decoration: none;">
+                    <h3>{{ project.title }}</h3>
+                </a>
+                <span class="badge badge-{{ project.status }}">
+                    {{ project.get_status_display }}
+                </span>
+            </div>
+            <p class="project-desc">
+                {{ project.description|default:"بدون توضیحات..."|truncatechars:110 }}
+            </p>
+        </div>
+
+        <div>
+            <div class="progress-wrapper">
+                <div class="progress-header">
+                    <span>پیشرفت پروژه</span>
+                    <span>{{ project.progress_percentage }}%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ project.progress_percentage }}%;"></div>
+                </div>
+            </div>
+
+            <div class="project-footer">
+                <span>👤 مدیر: {{ project.owner.get_full_name|default:project.owner.username }}</span>
+                <a href="{% url 'projects:project_detail' project.pk %}" style="color: var(--primary); text-decoration: none; font-weight: 600;">
+                    ورود به برد کانبان ←
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="stat-card" style="justify-content: center; padding: 48px; text-align: center;">
+    <div>
+        <h3 style="margin-bottom: 8px;">هنوز هیچ پروژه‌ای ندارید!</h3>
+        <p style="color: var(--text-muted); margin-bottom: 16px;">اولین پروژه تیمی خود را بسازید و وظایف را زمان‌بندی کنید.</p>
+        <button class="btn btn-primary" onclick="openModal('newProjectModal')">+ ساخت اولین پروژه</button>
+    </div>
+</div>
+{% endif %}
+
+<!-- مودال ساخت پروژه جدید -->
+<div class="modal-overlay" id="newProjectModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>تعریف پروژه جدید</h3>
+            <button class="close-modal" onclick="closeModal('newProjectModal')">&times;</button>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>عنوان پروژه</label>
+                {{ form.title }}
+            </div>
+            <div class="form-group">
+                <label>توضیحات</label>
+                {{ form.description }}
+            </div>
+            <div class="form-group">
+                <label>وضعیت و مهلت تحویل</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    {{ form.status }}
+                    {{ form.deadline }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label>انتخاب اعضای تیم (نگه داشتن کلید Ctrl برای انتخاب چندتایی)</label>
+                {{ form.members }}
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                ذخیره و ایجاد پروژه
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
