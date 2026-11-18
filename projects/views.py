@@ -87,3 +87,21 @@ def add_member_view(request, pk):
             messages.error(request, 'کاربری با این نام کاربری یافت نشد.')
 
     return redirect('projects:project_detail', pk=pk)
+
+
+
+@login_required
+def delete_project_view(request, pk):
+    project = get_object_or_404(Project, pk=pk)
+
+    if request.user != project.owner:
+        messages.error(request, 'فقط مدیر پروژه می‌تواند پروژه را حذف کند.')
+        return redirect('projects:project_detail', pk=pk)
+
+    if request.method == 'POST':
+        project_title = project.title
+        project.delete()
+        messages.info(request, f'پروژه «{project_title}» با موفقیت حذف شد.')
+        return redirect('projects:dashboard')
+
+    return redirect('projects:project_detail', pk=pk)

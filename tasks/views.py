@@ -1,6 +1,4 @@
 from django.shortcuts import render
-
-# Create your views here.
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -10,6 +8,8 @@ from .forms import TaskForm
 import json
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
+from django.utils import timezone
+from .models import Task, TaskComment
 
 @login_required
 def create_task_view(request, project_pk):
@@ -74,3 +74,103 @@ def update_task_status_view(request, task_pk):
         })
     except json.JSONDecodeError:
         return JsonResponse({'success': False, 'error': 'فرمت داده نامعتبر است'}, status=400)
+
+
+
+
+@login_required
+def task_detail_api_view(request, task_pk):
+    task = get_object_or_404(Task, pk=task_pk)
+    project = task.project
+
+    if request.user != project.owner and request.user not in project.members.all():
+        return JsonResponse({'success': False, 'error': 'عدم دسترسی'}, status=403)
+
+    comments_data = []
+    for comment in task.comments.select_related('author').all():
+        comments_data.append({
+            'id': comment.id,
+            'author': comment.author.get_full_name() or comment.author.username,
+            'author_initial': comment.author.username[:1].upper(),
+            'content': comment.content,
+            'created_at': timezone.localtime(comment.created_at).strftime('%Y/%m/%d - %H:%M'),
+            'is_me': comment.author == request.user,
+        })
+
+    return JsonResponse({
+        'success': True,
+        'task': {
+            'id': task.id,
+            'title': task.title,
+            'description': task.description or 'توضیحاتی برای این وظیفه ثبت نشده است.',
+            'status': task.get_status_display(),
+            'priority': task.priority,
+            'priority_display': task.get_priority_display(),
+            'assigned_to': (task.assigned_to.get_full_name() or task.assigned_to.username) if task.assigned_to else 'بدون مسئول',
+            'created_by': task.created_by.get_full_name() or task.created_by.username,
+            'due_date': task.due_date.strftime('%Y/%m/%d') if task.due_date else 'تعیین نشده',
+            'attachment_url': task.attachment.url if task.attachment else None,
+            'attachment_name': task.attachment.name.split('/')[-1] if task.attachment else None,
+            'comments': comments_data,
+        }
+    })
+
+
+@login_required
+@require_POST
+def add_comment_api_view(request, task_pk):
+    task = get_object_or_404(Task, pk=task_pk)
+    project = task.project
+
+    if request.user != project.owner and request.user not in project.members.all():
+        return JsonResponse({'success': False, 'error': 'عدم دسترسی'}, status=403)
+
+    try:
+        data = json.loads(request.body)
+        content = data.get('content', '').strip()
+        if not content:
+            return JsonResponse({'success': False, 'error': 'متن نظر نمی‌تواند خالی باشد.'}, status=400)
+
+        comment = TaskComment.objects.create(
+            task=task,
+            author=request.user,
+            content=content
+        )
+
+        return JsonResponse({
+            'success': True,
+            'comments_count': task.comments.count(),
+            'comment': {
+                'id': comment.id,
+                'author': comment.author.get_full_name() or comment.author.username,
+                'author_initial': comment.author.username[:1].upper(),
+                'content': comment.content,
+                'created_at': timezone.localtime(comment.created_at).strftime('%Y/%m/%d - %H:%M'),
+                'is_me': True,
+            }
+        })
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'فرمت داده نامعتبر است.'}, status=400)
+
+
+@login_required
+@require_POST
+def upload_attachment_api_view(request, task_pk):
+    task = get_object_or_404(Task, pk=task_pk)
+    project = task.project
+
+    if request.user != project.owner and request.user not in project.members.all():
+        return JsonResponse({'success': False, 'error': 'عدم دسترسی'}, status=403)
+
+    uploaded_file = request.FILES.get('attachment')
+    if not uploaded_file:
+        return JsonResponse({'success': False, 'error': 'فایلی انتخاب نشده است.'}, status=400)
+
+    task.attachment = uploaded_file
+    task.save()
+
+    return JsonResponse({
+        'success': True,
+        'attachment_url': task.attachment.url,
+        'attachment_name': task.attachment.name.split('/')[-1],
+    })
