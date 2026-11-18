@@ -13,6 +13,14 @@
         <button class="btn btn-outline" onclick="openModal('addMemberModal')">
             👤 + افزودن عضو به تیم
         </button>
+        
+        <form method="POST" action="{% url 'projects:delete_project' project.pk %}"
+            onsubmit="return confirm('با حذف پروژه، تمام تسک‌های آن هم پاک می‌شوند. مطمئن هستید؟')"
+            style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">🗑️ حذف پروژه</button>
+        </form>
+
         {% endif %}
         <button class="btn btn-primary" onclick="openModal('newTaskModal')">
             + ایجاد وظیفه جدید

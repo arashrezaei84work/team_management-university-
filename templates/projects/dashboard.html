@@ -124,10 +124,21 @@
 
                 <div class="project-footer">
                     <span>👤 مدیر: {{ project.owner.get_full_name|default:project.owner.username }}</span>
-                    <a href="{% url 'projects:project_detail' project.pk %}" style="color: #818cf8; text-decoration: none; font-weight: 600;">
-                        ورود به برد کانبان ←
-                    </a>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        {% if user == project.owner %}
+                        <form method="POST" action="{% url 'projects:delete_project' project.pk %}"
+                            onsubmit="return confirm('آیا از حذف این پروژه مطمئن هستید؟')"
+                            style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="task-delete-btn" style="cursor: pointer;">حذف</button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'projects:project_detail' project.pk %}" style="color: #818cf8; text-decoration: none; font-weight: 600;">
+                            ورود به برد ←
+                        </a>
+                    </div>
                 </div>
+
             </div>
         </div>
         {% endfor %}

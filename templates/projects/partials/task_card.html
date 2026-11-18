@@ -1,17 +1,16 @@
 <div class="task-card" draggable="true" data-task-id="{{ task.id }}">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span class="task-priority priority-{{ task.priority }}">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span class="task-priority priority-{{ task.priority }}" style="margin-bottom: 0;">
             اولویت: {{ task.get_priority_display }}
         </span>
         {% if user == project.owner or user == task.created_by %}
         <a href="{% url 'tasks:delete_task' task.pk %}"
-           onclick="return confirm('آیا از حذف این وظیفه مطمئن هستید؟')"
-           style="color: #fca5a5; text-decoration: none; font-size: 0.8rem;" title="حذف تسک">
-           🗑️
+        onclick="return confirm('آیا از حذف این وظیفه مطمئن هستید؟')"
+        class="task-delete-btn" title="حذف تسک">
+        حذف ✕
         </a>
         {% endif %}
     </div>
-
     <h4>{{ task.title }}</h4>
     {% if task.description %}
         <p>{{ task.description|truncatechars:85 }}</p>

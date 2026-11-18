@@ -720,6 +720,35 @@ body {
 }
 
 
+.btn-danger {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+}
+
+.btn-danger:hover {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: #f87171;
+    color: #fff;
+}
+
+.task-delete-btn {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.task-delete-btn:hover {
+    background: rgba(239, 68, 68, 0.3);
+    color: #fff;
+}
+
+
 /* واکنش‌گرایی برای صفحه‌نمایش‌های کوچکتر */
 @media (max-width: 1150px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
