@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-
+{% load static %}
 {% block title %}{{ project.title }} | برد کانبان{% endblock %}
 
 {% block content %}
@@ -159,4 +159,8 @@
         </form>
     </div>
 </div>
+
+
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/kanban.js' %}"></script>{% endblock %}
