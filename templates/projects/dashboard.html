@@ -4,98 +4,166 @@
 
 {% block content %}
 <div class="page-header">
-    <div class="page-title">
-        <h1>سلام، {{ user.first_name|default:user.username }} 👋</h1>
-        <p>خلاصه وضعیت پروژه‌ها و وظایف اختصاص‌یافته به شما در یک نگاه</p>
+    <div class="greeting-box">
+        <div class="header-avatar-wrap">
+            <div class="header-avatar">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}">
+                {% else %}
+                    {{ user.username|slice:":1"|upper }}
+                {% endif %}
+            </div>
+            <span class="online-dot"></span>
+        </div>
+        <div class="page-title">
+            <h1>سلام، {{ user.username }} 👋</h1>
+            <p>خلاصه وضعیت پروژه‌ها و وظایف اختصاص‌یافته به شما در یک نگاه.</p>
+        </div>
     </div>
+
     <button class="btn btn-primary" onclick="openModal('newProjectModal')">
         + تعریف پروژه جدید
     </button>
 </div>
 
-<!-- کارت‌های آمار -->
+<!-- کارت‌های آماری ۴ ستونه با هاله رنگی -->
 <div class="stats-grid">
-    <div class="stat-card">
+    <!-- کارت ۱: کل پروژه‌ها (آبی) -->
+    <div class="stat-card stat-blue">
         <div class="stat-info">
-            <span>کل پروژه‌های من</span>
+            <span class="stat-label">کل پروژه‌های من</span>
             <h3>{{ projects.count }}</h3>
+            <span class="stat-trend">↑ ---</span>
         </div>
-        <span style="font-size: 2rem;">📁</span>
+        <div class="stat-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </div>
+        <svg class="stat-wave" viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0,35 C80,10 180,50 300,20 L300,50 L0,50 Z" fill="#3b82f6"/></svg>
     </div>
-    <div class="stat-card">
+
+    <!-- کارت ۲: تسک‌های برای انجام (بنفش) -->
+    <div class="stat-card stat-purple">
         <div class="stat-info">
-            <span>تسک‌های برای انجام</span>
-            <h3 style="color: #f59e0b;">{{ todo_count }}</h3>
+            <span class="stat-label">تسک‌های برای انجام</span>
+            <h3>{{ todo_count }}</h3>
+            <span class="stat-trend">↑ ---</span>
         </div>
-        <span style="font-size: 2rem;">📝</span>
+        <div class="stat-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        </div>
+        <svg class="stat-wave" viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0,40 C100,15 200,45 300,15 L300,50 L0,50 Z" fill="#8b5cf6"/></svg>
     </div>
-    <div class="stat-card">
+
+    <!-- کارت ۳: در حال انجام (نارنجی) -->
+    <div class="stat-card stat-amber">
         <div class="stat-info">
-            <span>در حال انجام</span>
-            <h3 style="color: #38bdf8;">{{ in_progress_count }}</h3>
+            <span class="stat-label">در حال انجام</span>
+            <h3>{{ in_progress_count }}</h3>
+            <span class="stat-trend">↑ ---</span>
         </div>
-        <span style="font-size: 2rem;">⚡</span>
+        <div class="stat-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <svg class="stat-wave" viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0,30 C90,48 190,10 300,32 L300,50 L0,50 Z" fill="#f59e0b"/></svg>
     </div>
-    <div class="stat-card">
+
+    <!-- کارت ۴: تکمیل شده (سبز) -->
+    <div class="stat-card stat-green">
         <div class="stat-info">
-            <span>تسک‌های تکمیل‌شده</span>
-            <h3 style="color: #10b981;">{{ done_count }}</h3>
+            <span class="stat-label">تکمیل شده</span>
+            <h3>{{ done_count }}</h3>
+            <span class="stat-trend">↑ ---</span>
         </div>
-        <span style="font-size: 2rem;">✅</span>
+        <div class="stat-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="4" fill="rgba(16,185,129,0.25)"></rect><polyline points="8 12.5 11 15.5 16.5 9.5"></polyline></svg>
+        </div>
+        <svg class="stat-wave" viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0,38 C110,12 210,45 300,18 L300,50 L0,50 Z" fill="#10b981"/></svg>
     </div>
 </div>
 
-<!-- لیست پروژه‌ها -->
-<h2 style="margin-bottom: 18px; font-size: 1.2rem;">پروژه‌های فعال تیم</h2>
+<!-- کانتینر پروژه‌های فعال تیم -->
+<section class="glass-panel" id="projects-section">
+    <div class="panel-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#6366f1">
+            <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+            <rect x="13" y="3" width="8" height="8" rx="2" opacity="0.6"></rect>
+            <rect x="3" y="13" width="8" height="8" rx="2" opacity="0.6"></rect>
+            <rect x="13" y="13" width="8" height="8" rx="2"></rect>
+        </svg>
+        <h2>پروژه‌های فعال تیم</h2>
+    </div>
 
-{% if projects %}
-<div class="projects-grid">
-    {% for project in projects %}
-    <div class="project-card">
-        <div>
-            <div class="project-top">
-                <a href="{% url 'projects:project_detail' project.pk %}" style="text-decoration: none;">
-                    <h3>{{ project.title }}</h3>
-                </a>
-                <span class="badge badge-{{ project.status }}">
-                    {{ project.get_status_display }}
-                </span>
-            </div>
-            <p class="project-desc">
-                {{ project.description|default:"بدون توضیحات..."|truncatechars:110 }}
-            </p>
-        </div>
-
-        <div>
-            <div class="progress-wrapper">
-                <div class="progress-header">
-                    <span>پیشرفت پروژه</span>
-                    <span>{{ project.progress_percentage }}%</span>
+    {% if projects %}
+    <div class="projects-grid">
+        {% for project in projects %}
+        <div class="project-card">
+            <div>
+                <div class="project-top">
+                    <a href="{% url 'projects:project_detail' project.pk %}" style="text-decoration: none;">
+                        <h3>{{ project.title }}</h3>
+                    </a>
+                    <span class="badge badge-{{ project.status }}">
+                        {{ project.get_status_display }}
+                    </span>
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: {{ project.progress_percentage }}%;"></div>
-                </div>
+                <p class="project-desc">
+                    {{ project.description|default:"بدون توضیحات..."|truncatechars:110 }}
+                </p>
             </div>
 
-            <div class="project-footer">
-                <span>👤 مدیر: {{ project.owner.get_full_name|default:project.owner.username }}</span>
-                <a href="{% url 'projects:project_detail' project.pk %}" style="color: var(--primary); text-decoration: none; font-weight: 600;">
-                    ورود به برد کانبان ←
-                </a>
+            <div>
+                <div class="progress-wrapper">
+                    <div class="progress-header">
+                        <span>پیشرفت پروژه</span>
+                        <span>{{ project.progress_percentage }}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ project.progress_percentage }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="project-footer">
+                    <span>👤 مدیر: {{ project.owner.get_full_name|default:project.owner.username }}</span>
+                    <a href="{% url 'projects:project_detail' project.pk %}" style="color: #818cf8; text-decoration: none; font-weight: 600;">
+                        ورود به برد کانبان ←
+                    </a>
+                </div>
             </div>
         </div>
+        {% endfor %}
     </div>
-    {% endfor %}
-</div>
-{% else %}
-<div class="stat-card" style="justify-content: center; padding: 48px; text-align: center;">
-    <div>
-        <h3 style="margin-bottom: 8px;">هنوز هیچ پروژه‌ای ندارید!</h3>
-        <p style="color: var(--text-muted); margin-bottom: 16px;">اولین پروژه تیمی خود را بسازید و وظایف را زمان‌بندی کنید.</p>
-        <button class="btn btn-primary" onclick="openModal('newProjectModal')">+ ساخت اولین پروژه</button>
+    {% else %}
+    <div class="empty-state-box">
+        <!-- آیکون سه‌بعدی پوشه و افزودن -->
+        <svg width="120" height="105" viewBox="0 0 140 120" fill="none">
+            <defs>
+                <linearGradient id="folderGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#818cf8"/>
+                    <stop offset="100%" stop-color="#4338ca"/>
+                </linearGradient>
+                <linearGradient id="paperGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e0e7ff"/>
+                    <stop offset="100%" stop-color="#a5b4fc"/>
+                </linearGradient>
+            </defs>
+            <ellipse cx="70" cy="104" rx="46" ry="8" fill="#4f46e5" opacity="0.28"/>
+            <path d="M26 32C26 26.5 30.5 22 36 22H58L66 32H104C109.5 32 114 36.5 114 42V86C114 91.5 109.5 96 104 96H36C30.5 96 26 91.5 26 86V32Z" fill="#312e81"/>
+            <rect x="46" y="14" width="44" height="54" rx="6" fill="url(#paperGrad)" transform="rotate(8 68 41)"/>
+            <line x1="56" y1="28" x2="78" y2="31" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+            <line x1="55" y1="38" x2="74" y2="41" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+            <path d="M22 44C22 39.6 25.6 36 30 36H110C114.4 36 118 39.6 118 44L112 90C111.5 94 108 97 104 97H36C32 97 28.5 94 28 90L22 44Z" fill="url(#folderGrad)" opacity="0.92"/>
+            <circle cx="96" cy="84" r="18" fill="#6366f1" stroke="#c7d2fe" stroke-width="2"/>
+            <path d="M96 76V92M88 84H104" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+
+        <h3>هنوز هیچ پروژه‌ای ندارید!</h3>
+        <p>اولین پروژه تیمی خود را بسازید و وظایف را زمان‌بندی کنید.</p>
+        <button class="btn btn-primary" onclick="openModal('newProjectModal')">
+            + ساخت اولین پروژه
+        </button>
     </div>
-</div>
-{% endif %}
+    {% endif %}
+</section>
 
 <!-- مودال ساخت پروژه جدید -->
 <div class="modal-overlay" id="newProjectModal">
