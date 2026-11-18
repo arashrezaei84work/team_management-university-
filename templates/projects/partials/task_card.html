@@ -26,8 +26,12 @@
 
     <div class="task-meta">
         <span>👤 {{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"بدون مسئول" }}</span>
-        {% if task.due_date %}
-            <span>📅 {{ task.due_date|date:"Y/m/d" }}</span>
-        {% endif %}
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="card-comment-count" data-task-count="{{ task.id }}">💬 {{ task.comments.count }}</span>
+            {% if task.due_date %}
+                <span>📅 {{ task.due_date|date:"Y/m/d" }}</span>
+            {% endif %}
+        </div>
     </div>
+
 </div>

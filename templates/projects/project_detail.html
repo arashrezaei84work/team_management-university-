@@ -168,6 +168,61 @@
     </div>
 </div>
 
+<!-- مودال جزئیات تسک و گفتگوی اعضای تیم -->
+<div class="modal-overlay" id="taskDetailModal">
+    <div class="modal-box modal-lg">
+        <div class="modal-header">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span id="detailPriorityBadge" class="task-priority" style="margin-bottom: 0;"></span>
+                <span id="detailStatusBadge" class="badge badge-completed"></span>
+            </div>
+            <button class="close-modal" onclick="closeModal('taskDetailModal')">&times;</button>
+        </div>
+
+        <h2 id="detailTitle" style="font-size: 1.25rem; margin-bottom: 10px; color: #fff;"></h2>
+        <p id="detailDescription" class="detail-desc"></p>
+
+        <!-- اطلاعات متا -->
+        <div class="detail-meta-grid">
+            <div class="meta-item">
+                <span>مسئول انجام</span>
+                <strong id="detailAssignee">-</strong>
+            </div>
+            <div class="meta-item">
+                <span>ایجاد کننده</span>
+                <strong id="detailCreator">-</strong>
+            </div>
+            <div class="meta-item">
+                <span>مهلت تحویل</span>
+                <strong id="detailDueDate">-</strong>
+            </div>
+        </div>
+
+        <!-- بخش فایل پیوست -->
+        <div class="attachment-section">
+            <div id="detailAttachmentBox" style="font-size: 0.85rem; color: var(--text-muted);">
+                فایل پیوستی وجود ندارد.
+            </div>
+            <label class="btn btn-outline" style="padding: 6px 14px; font-size: 0.8rem; cursor: pointer;">
+                📎 آپلود / تغییر فایل
+                <input type="file" id="detailAttachmentInput" style="display: none;">
+            </label>
+        </div>
+
+        <!-- بخش نظرات و گفتگو -->
+        <div class="comments-section">
+            <h4 style="font-size: 0.95rem; margin-bottom: 12px; color: #e2e8f0;">💬 گفتگوی اعضای تیم</h4>
+            <div id="commentsList" class="comments-list">
+                <!-- نظرات با جاوااسکریپت لود می‌شوند -->
+            </div>
+
+            <form id="commentForm" class="comment-form">
+                <input type="text" id="commentInput" class="form-input" placeholder="نظر یا گزارش پیشرفت خود را بنویسید..." required autocomplete="off">
+                <button type="submit" class="btn btn-primary" style="padding: 10px 20px; border-radius: 12px;">ارسال</button>
+            </form>
+        </div>
+    </div>
+</div>
 
 {% endblock %}
 

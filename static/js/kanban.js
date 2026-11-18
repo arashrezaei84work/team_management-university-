@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let draggedCard = null;
     let sourceList = null;
 
-    // استخراج توکن CSRF از کوکی مرورگر برای ارسال درخواست امن POST به جنگو
+    // استخراج توکن CSRF از کوکی مرورگر برای ارسال درخواست‌های امن POST به جنگو
     function getCookie(name) {
         let cookieValue = null;
         if (document.cookie && document.cookie !== '') {
@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // رویدادهای کشیدن روی کارت‌های تسک
+    // ==================== منطق Drag & Drop برد کانبان ====================
     taskCards.forEach(card => {
         card.addEventListener('dragstart', () => {
             draggedCard = card;
@@ -48,7 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // رویدادهای رها کردن روی ستون‌های کانبان
     columns.forEach(column => {
         column.addEventListener('dragover', (e) => {
             e.preventDefault();
@@ -71,7 +70,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const newStatus = column.dataset.status;
             const taskId = draggedCard.dataset.taskId;
 
-            // اگر کارت در همان ستون قبلی رها شد، نیازی به ارسال درخواست نیست
             if (targetList === sourceList) return;
 
             const previousList = sourceList;
@@ -94,7 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
 
                 if (response.ok && data.success) {
-                    // بروزرسانی آنی نوار پیشرفت کل پروژه
                     const progressText = document.getElementById('project-progress-text');
                     const progressBar = document.getElementById('project-progress-bar');
                     if (progressText && progressBar) {
@@ -102,7 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         progressBar.style.width = `${data.progress}%`;
                     }
                 } else {
-                    // در صورت خطای سرور، کارت به ستون قبلی برگردد
                     previousList.appendChild(currentCard);
                     updateColumnCounts();
                     alert(data.error || 'خطا در بروزرسانی وضعیت تسک');
@@ -114,4 +110,170 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // ==================== منطق مودال جزئیات تسک و کامنت آنی ====================
+    let activeTaskId = null;
+
+    const commentsList = document.getElementById('commentsList');
+    const commentForm = document.getElementById('commentForm');
+    const commentInput = document.getElementById('commentInput');
+    const attachmentInput = document.getElementById('detailAttachmentInput');
+
+    function createCommentElement(c) {
+        const item = document.createElement('div');
+        item.className = `comment-item ${c.is_me ? 'my-comment' : ''}`;
+
+        const avatar = document.createElement('div');
+        avatar.className = 'comment-avatar';
+        avatar.textContent = c.author_initial;
+
+        const body = document.createElement('div');
+        body.className = 'comment-body';
+
+        const header = document.createElement('div');
+        header.className = 'comment-header';
+
+        const authorEl = document.createElement('strong');
+        authorEl.textContent = c.author;
+
+        const dateEl = document.createElement('span');
+        dateEl.textContent = c.created_at;
+
+        const textEl = document.createElement('p');
+        textEl.className = 'comment-text';
+        textEl.textContent = c.content;
+
+        header.appendChild(authorEl);
+        header.appendChild(dateEl);
+        body.appendChild(header);
+        body.appendChild(textEl);
+        item.appendChild(avatar);
+        item.appendChild(body);
+        return item;
+    }
+
+    function renderAttachment(url, name) {
+        const box = document.getElementById('detailAttachmentBox');
+        if (url) {
+            box.innerHTML = `📎 فایل پیوست: <a href="${url}" target="_blank" style="color: #818cf8; text-decoration: none; font-weight: 600;">${name}</a>`;
+        } else {
+            box.textContent = 'فایل پیوستی برای این وظیفه بارگذاری نشده است.';
+        }
+    }
+
+    async function openTaskDetail(taskId) {
+        activeTaskId = taskId;
+        try {
+            const response = await fetch(`/tasks/detail/${taskId}/`);
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                alert(data.error || 'خطا در دریافت اطلاعات تسک');
+                return;
+            }
+
+            const t = data.task;
+            document.getElementById('detailTitle').textContent = t.title;
+            document.getElementById('detailDescription').textContent = t.description;
+            document.getElementById('detailStatusBadge').textContent = t.status;
+            document.getElementById('detailAssignee').textContent = t.assigned_to;
+            document.getElementById('detailCreator').textContent = t.created_by;
+            document.getElementById('detailDueDate').textContent = t.due_date;
+
+            const priorityBadge = document.getElementById('detailPriorityBadge');
+            priorityBadge.className = `task-priority priority-${t.priority}`;
+            priorityBadge.textContent = `اولویت: ${t.priority_display}`;
+
+            renderAttachment(t.attachment_url, t.attachment_name);
+
+            commentsList.innerHTML = '';
+            if (t.comments.length === 0) {
+                commentsList.innerHTML = '<p style="text-align:center; color: var(--text-muted); font-size: 0.85rem; padding: 14px;">هنوز نظری ثبت نشده است. اولین نفر باشید!</p>';
+            } else {
+                t.comments.forEach(c => commentsList.appendChild(createCommentElement(c)));
+            }
+
+            openModal('taskDetailModal');
+            commentsList.scrollTop = commentsList.scrollHeight;
+        } catch (err) {
+            alert('خطا در ارتباط با سرور');
+        }
+    }
+
+    // باز کردن مودال با کلیک روی کارت (بدون تداخل با لینک حذف یا فایل پیوست)
+    taskCards.forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('a') || e.target.closest('button')) return;
+            openTaskDetail(card.dataset.taskId);
+        });
+    });
+
+    // ثبت آنی کامنت بدون رفرش صفحه
+    if (commentForm) {
+        commentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const content = commentInput.value.trim();
+            if (!content || !activeTaskId) return;
+
+            try {
+                const response = await fetch(`/tasks/comment/${activeTaskId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    body: JSON.stringify({ content }),
+                });
+
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    if (commentsList.querySelector('p') && !commentsList.querySelector('.comment-item')) {
+                        commentsList.innerHTML = '';
+                    }
+                    commentsList.appendChild(createCommentElement(data.comment));
+                    commentsList.scrollTop = commentsList.scrollHeight;
+                    commentInput.value = '';
+
+                    const cardCountEl = document.querySelector(`[data-task-count="${activeTaskId}"]`);
+                    if (cardCountEl) {
+                        cardCountEl.textContent = `💬 ${data.comments_count}`;
+                    }
+                } else {
+                    alert(data.error || 'خطا در ارسال نظر');
+                }
+            } catch (err) {
+                alert('خطا در ارسال نظر به سرور');
+            }
+        });
+    }
+
+    // آپلود زنده فایل پیوست داخل مودال
+    if (attachmentInput) {
+        attachmentInput.addEventListener('change', async () => {
+            if (!attachmentInput.files.length || !activeTaskId) return;
+
+            const formData = new FormData();
+            formData.append('attachment', attachmentInput.files[0]);
+
+            try {
+                const response = await fetch(`/tasks/attachment/${activeTaskId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    body: formData,
+                });
+
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    renderAttachment(data.attachment_url, data.attachment_name);
+                    attachmentInput.value = '';
+                } else {
+                    alert(data.error || 'خطا در آپلود فایل');
+                }
+            } catch (err) {
+                alert('خطا در بارگذاری فایل');
+            }
+        });
+    }
 });

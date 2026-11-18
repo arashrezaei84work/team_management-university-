@@ -749,6 +749,138 @@ body {
 }
 
 
+/* ==================== مودال جزئیات تسک و کامنت‌ها ==================== */
+.modal-lg {
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.detail-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 18px;
+    white-space: pre-line;
+}
+
+.detail-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.meta-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+.meta-item span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.meta-item strong {
+    font-size: 0.88rem;
+    color: #fff;
+}
+
+.attachment-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.22);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.comments-section {
+    border-top: 1px solid var(--border-glass);
+    padding-top: 16px;
+}
+
+.comments-list {
+    max-height: 230px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-left: 6px;
+}
+
+.comment-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: rgba(15, 20, 42, 0.7);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+.comment-item.my-comment {
+    background: rgba(79, 70, 229, 0.14);
+    border-color: rgba(129, 140, 248, 0.28);
+}
+
+.comment-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.comment-body {
+    flex: 1;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.comment-header strong {
+    font-size: 0.84rem;
+    color: #e2e8f0;
+}
+
+.comment-header span {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.comment-text {
+    font-size: 0.86rem;
+    color: #cbd5e1;
+    line-height: 1.55;
+}
+
+.comment-form {
+    display: flex;
+    gap: 10px;
+}
+
+
+
 /* واکنش‌گرایی برای صفحه‌نمایش‌های کوچکتر */
 @media (max-width: 1150px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
