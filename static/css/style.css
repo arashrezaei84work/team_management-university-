@@ -705,6 +705,21 @@ body {
     margin-bottom: 8px;
 }
 
+/* ==================== افکت‌های Drag & Drop برد کانبان ==================== */
+.task-card.dragging {
+    opacity: 0.45;
+    transform: scale(0.97) rotate(1deg);
+    cursor: grabbing;
+    border-color: var(--accent-indigo);
+}
+
+.kanban-column.drag-over {
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px dashed rgba(129, 140, 248, 0.75);
+    box-shadow: 0 0 24px rgba(99, 102, 241, 0.2);
+}
+
+
 /* واکنش‌گرایی برای صفحه‌نمایش‌های کوچکتر */
 @media (max-width: 1150px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -715,3 +730,4 @@ body {
     .main-content { margin-right: 0; padding: 20px; }
     .stats-grid { grid-template-columns: 1fr; }
 }
+
