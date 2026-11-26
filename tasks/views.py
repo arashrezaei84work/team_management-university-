@@ -3,13 +3,13 @@ from django.shortcuts import redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from projects.models import Project
-from .models import Task
-from .forms import TaskForm
+from .models import Task, TaskComment
+from .forms import TaskForm, TaskCommentForm
 import json
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.utils import timezone
-from .models import Task, TaskComment
+
 
 @login_required
 def create_task_view(request, project_pk):
@@ -174,3 +174,33 @@ def upload_attachment_api_view(request, task_pk):
         'attachment_url': task.attachment.url,
         'attachment_name': task.attachment.name.split('/')[-1],
     })
+
+
+@login_required
+def edit_task_view(request, task_pk):
+    task = get_object_or_404(Task, pk=task_pk)
+    project = task.project
+
+    if request.user != project.owner and request.user not in project.members.all():
+        return JsonResponse({'success': False, 'error': 'عدم دسترسی'}, status=403)
+
+    if request.method == 'POST':
+        form = TaskForm(request.POST, request.FILES, instance=task, project=project)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'وظیفه «{task.title}» ویرایش شد.')
+        else:
+            messages.error(request, 'خطا در ویرایش وظیفه.')
+
+    return redirect('projects:project_detail', pk=project.pk)
+
+
+@login_required
+@require_POST
+def delete_comment_api_view(request, comment_pk):
+    comment = get_object_or_404(TaskComment, pk=comment_pk)
+    if request.user != comment.author:
+        return JsonResponse({'success': False, 'error': 'فقط نویسنده کامنت می‌تواند آن را حذف کند.'}, status=403)
+
+    comment.delete()
+    return JsonResponse({'success': True})
