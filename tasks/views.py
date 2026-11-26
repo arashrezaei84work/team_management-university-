@@ -9,7 +9,7 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.utils import timezone
-
+from django.core.exceptions import ValidationError
 
 @login_required
 def create_task_view(request, project_pk):
@@ -166,6 +166,11 @@ def upload_attachment_api_view(request, task_pk):
     if not uploaded_file:
         return JsonResponse({'success': False, 'error': 'فایلی انتخاب نشده است.'}, status=400)
 
+    try:
+        Task._meta.get_field('attachment').run_validators(uploaded_file)
+    except ValidationError as e:
+        return JsonResponse({'success': False, 'error': ' '.join(e.messages)}, status=400)
+
     task.attachment = uploaded_file
     task.save()
 
@@ -174,7 +179,6 @@ def upload_attachment_api_view(request, task_pk):
         'attachment_url': task.attachment.url,
         'attachment_name': task.attachment.name.split('/')[-1],
     })
-
 
 @login_required
 def edit_task_view(request, task_pk):
@@ -202,5 +206,9 @@ def delete_comment_api_view(request, comment_pk):
     if request.user != comment.author:
         return JsonResponse({'success': False, 'error': 'فقط نویسنده کامنت می‌تواند آن را حذف کند.'}, status=403)
 
+    task = comment.task
     comment.delete()
-    return JsonResponse({'success': True})
+    return JsonResponse({
+        'success': True,
+        'comments_count': task.comments.count(),
+    })

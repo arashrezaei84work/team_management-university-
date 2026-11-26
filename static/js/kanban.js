@@ -136,22 +136,64 @@ document.addEventListener('DOMContentLoaded', () => {
         const authorEl = document.createElement('strong');
         authorEl.textContent = c.author;
 
+        const metaGroup = document.createElement('div');
+        metaGroup.className = 'comment-meta-group';
+
         const dateEl = document.createElement('span');
         dateEl.textContent = c.created_at;
+        metaGroup.appendChild(dateEl);
+
+        if (c.is_me) {
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'comment-delete-btn';
+            deleteBtn.textContent = 'حذف';
+            deleteBtn.addEventListener('click', async () => {
+                if (!confirm('آیا از حذف این نظر مطمئن هستید؟')) return;
+
+                try {
+                    const response = await fetch(`/tasks/comment/delete/${c.id}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken'),
+                        },
+                    });
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        item.remove();
+                        const cardCountEl = document.querySelector(`[data-task-count="${activeTaskId}"]`);
+                        if (cardCountEl) {
+                            cardCountEl.textContent = `💬 ${data.comments_count}`;
+                        }
+                        if (commentsList.children.length === 0) {
+                            const emptyMsg = document.createElement('p');
+                            emptyMsg.className = 'comments-empty-msg';
+                            emptyMsg.textContent = 'هنوز نظری ثبت نشده است. اولین نفر باشید!';
+                            commentsList.appendChild(emptyMsg);
+                        }
+                    } else {
+                        alert(data.error || 'خطا در حذف نظر');
+                    }
+                } catch (err) {
+                    alert('خطا در برقراری ارتباط با سرور');
+                }
+            });
+            metaGroup.appendChild(deleteBtn);
+        }
 
         const textEl = document.createElement('p');
         textEl.className = 'comment-text';
         textEl.textContent = c.content;
 
         header.appendChild(authorEl);
-        header.appendChild(dateEl);
+        header.appendChild(metaGroup);
         body.appendChild(header);
         body.appendChild(textEl);
         item.appendChild(avatar);
         item.appendChild(body);
         return item;
     }
-
     function renderAttachment(url, name) {
         const box = document.getElementById('detailAttachmentBox');
         box.innerHTML = '';

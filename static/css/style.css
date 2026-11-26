@@ -880,6 +880,36 @@ body {
 }
 
 
+/* ==================== delete comments button ==================== */
+.comment-meta-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.comment-delete-btn {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.comment-delete-btn:hover {
+    background: rgba(239, 68, 68, 0.3);
+    color: #fff;
+}
+
+.comments-empty-msg {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    padding: 14px;
+}
+
 
 /* واکنش‌گرایی برای صفحه‌نمایش‌های کوچکتر */
 @media (max-width: 1150px) {
