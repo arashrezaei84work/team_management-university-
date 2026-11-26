@@ -13,7 +13,7 @@ from tasks.forms import TaskForm
 def dashboard_view(request):
     user_projects = Project.objects.filter(
         Q(owner=request.user) | Q(members=request.user)
-    ).distinct()
+    ).distinct().with_progress()
 
     my_tasks = Task.objects.filter(assigned_to=request.user)
     todo_count = my_tasks.filter(status='todo').count()

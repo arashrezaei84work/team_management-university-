@@ -115,10 +115,10 @@
                 <div class="progress-wrapper">
                     <div class="progress-header">
                         <span>پیشرفت پروژه</span>
-                        <span>{{ project.progress_percentage }}%</span>
+                        <span>{% widthratio project.done_tasks project.total_tasks 100 %}%%</span>
                     </div>
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: {{ project.progress_percentage }}%;"></div>
+                        <div class="progress-fill" style="width: {% widthratio project.done_tasks project.total_tasks 100 %}%}%;"></div>
                     </div>
                 </div>
 

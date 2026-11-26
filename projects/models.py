@@ -1,5 +1,14 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models import Count, Q
+
+
+class ProjectQuerySet(models.QuerySet):
+    def with_progress(self):
+        return self.annotate(
+            total_tasks=Count('tasks', distinct=True),
+            done_tasks=Count('tasks', filter=Q(tasks__status='done'), distinct=True)
+        )
 
 
 class Project(models.Model):
@@ -48,3 +57,6 @@ class Project(models.Model):
             return 0
         done_tasks = self.tasks.filter(status='done').count()
         return int((done_tasks / total_tasks) * 100)
+
+
+    objects = ProjectQuerySet.as_manager()
