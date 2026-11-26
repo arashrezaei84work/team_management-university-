@@ -45,6 +45,22 @@ def dashboard_view(request):
 
 
 @login_required
+def edit_project_view(request, pk):
+    project = get_object_or_404(Project, pk=pk)
+    if request.user != project.owner:
+        messages.error(request, 'فقط مدیر پروژه می‌تواند پروژه را ویرایش کند.')
+        return redirect('projects:project_detail', pk=pk)
+
+    if request.method == 'POST':
+        form = ProjectForm(request.POST, instance=project)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'پروژه با موفقیت ویرایش شد.')
+
+    return redirect('projects:project_detail', pk=pk)
+
+
+@login_required
 def project_detail_view(request, pk):
     project = get_object_or_404(Project, pk=pk)
 
