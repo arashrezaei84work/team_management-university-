@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}تقویم و برنامه‌ریزی | TaskPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <h1>تقویم و برنامه‌ریزی</h1>
+        <p>مشاهده ددلاین تسک‌های تیمی روی تقویم ماهانه</p>
+    </div>
+    <div class="calendar-nav">
+        <a href="?year={{ prev_year }}&month={{ prev_month }}" class="btn btn-outline">→ ماه قبل</a>
+        <span class="calendar-current-month">{{ month_name }} {{ year }}</span>
+        <a href="?year={{ next_year }}&month={{ next_month }}" class="btn btn-outline">ماه بعد ←</a>
+    </div>
+</div>
+
+<div class="calendar-layout">
+    <section class="glass-panel">
+        <div class="calendar-weekdays">
+            <span>شنبه</span>
+            <span>یکشنبه</span>
+            <span>دوشنبه</span>
+            <span>سه‌شنبه</span>
+            <span>چهارشنبه</span>
+            <span>پنجشنبه</span>
+            <span>جمعه</span>
+        </div>
+
+        <div class="calendar-grid">
+            {% for week in weeks %}
+                {% for cell in week %}
+                <div class="calendar-day {% if cell.day == 0 %}day-empty{% endif %} {% if cell.is_today %}day-today{% endif %}">
+                    {% if cell.day != 0 %}
+                        <span class="day-number">{{ cell.day }}</span>
+                        <div class="day-tasks">
+                            {% for task in cell.tasks %}
+                            <a href="{% url 'projects:project_detail' task.project.pk %}" class="cal-task-chip priority-{{ task.priority }}" title="{{ task.title }} ({{ task.project.title }})">
+                                {{ task.title|truncatechars:18 }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <aside class="calendar-side">
+        <div class="glass-panel">
+            <h3 class="side-panel-title text-overdue">⚠️ تسک‌های عقب‌افتاده</h3>
+            {% if overdue_tasks %}
+            <ul class="mini-task-list">
+                {% for task in overdue_tasks %}
+                <li>
+                    <a href="{% url 'projects:project_detail' task.project.pk %}">
+                        <strong>{{ task.title }}</strong>
+                        <span>{{ task.project.title }} • {{ task.due_date|date:"Y/m/d" }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="side-empty-text">هیچ تسک عقب‌افتاده‌ای ندارید.</p>
+            {% endif %}
+        </div>
+
+        <div class="glass-panel">
+            <h3 class="side-panel-title">📅 ددلاین‌های پیش‌رو</h3>
+            {% if upcoming_tasks %}
+            <ul class="mini-task-list">
+                {% for task in upcoming_tasks %}
+                <li>
+                    <a href="{% url 'projects:project_detail' task.project.pk %}">
+                        <strong>{{ task.title }}</strong>
+                        <span>{{ task.project.title }} • {{ task.due_date|date:"Y/m/d" }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="side-empty-text">ددلاین ثبت‌شده‌ای برای روزهای آینده وجود ندارد.</p>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}پروژه‌های من | TaskPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <h1>پروژه‌های من</h1>
+        <p>مدیریت، فیلتر و جستجو در میان تمام پروژه‌های تیمی شما</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('newProjectModal')">
+        + تعریف پروژه جدید
+    </button>
+</div>
+
+<div class="filter-toolbar">
+    <div class="filter-pills">
+        <a href="?status=all{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-pill {% if status_filter == 'all' %}active{% endif %}">همه</a>
+        <a href="?status=active{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-pill {% if status_filter == 'active' %}active{% endif %}">در حال اجرا</a>
+        <a href="?status=completed{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-pill {% if status_filter == 'completed' %}active{% endif %}">تکمیل شده</a>
+        <a href="?status=archived{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-pill {% if status_filter == 'archived' %}active{% endif %}">آرشیو شده</a>
+    </div>
+
+    <form method="GET" class="search-form">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <input type="text" name="q" value="{{ search_query }}" class="form-input" placeholder="جستجوی عنوان یا توضیحات پروژه...">
+        <button type="submit" class="btn btn-outline">جستجو</button>
+    </form>
+</div>
+
+<section class="glass-panel">
+    {% if projects %}
+    <div class="projects-grid">
+        {% for project in projects %}
+        <div class="project-card">
+            <div>
+                <div class="project-top">
+                    <a href="{% url 'projects:project_detail' project.pk %}" class="project-title-link">
+                        <h3>{{ project.title }}</h3>
+                    </a>
+                    <span class="badge badge-{{ project.status }}">{{ project.get_status_display }}</span>
+                </div>
+                <p class="project-desc">{{ project.description|default:"بدون توضیحات..."|truncatechars:120 }}</p>
+            </div>
+
+            <div>
+                <div class="progress-wrapper">
+                    <div class="progress-header">
+                        <span>پیشرفت پروژه</span>
+                        <span>{{ project.progress_percentage }}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ project.progress_percentage }}%;"></div>
+                    </div>
+                </div>
+                <div class="project-footer">
+                    <span>👤 {{ project.owner.get_full_name|default:project.owner.username }}</span>
+                    <a href="{% url 'projects:project_detail' project.pk %}" class="project-enter-link">ورود به برد ←</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-inline-state">
+        <h3>پروژه‌ای با این فیلتر یافت نشد!</h3>
+        <p>فیلتر جستجو را تغییر دهید یا یک پروژه جدید بسازید.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- مودال ساخت پروژه جدید (ارسال به ویوی داشبورد) -->
+<div class="modal-overlay" id="newProjectModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>تعریف پروژه جدید</h3>
+            <button class="close-modal" onclick="closeModal('newProjectModal')">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'projects:dashboard' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>عنوان پروژه</label>
+                {{ form.title }}
+            </div>
+            <div class="form-group">
+                <label>توضیحات</label>
+                {{ form.description }}
+            </div>
+            <div class="form-group form-grid-2">
+                <div>
+                    <label>وضعیت</label>
+                    {{ form.status }}
+                </div>
+                <div>
+                    <label>مهلت تحویل</label>
+                    {{ form.deadline }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label>اعضای تیم</label>
+                {{ form.members }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">ذخیره و ایجاد پروژه</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

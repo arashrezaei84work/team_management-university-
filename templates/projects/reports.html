@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}گزارش‌ها و آمار | TaskPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <h1>گزارش‌ها و آمار عملکرد</h1>
+        <p>تحلیل جامع پیشرفت پروژه‌ها، توزیع وضعیت و اولویت وظایف تیمی</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-info">
+            <span class="stat-label">کل تسک‌های پروژه‌ها</span>
+            <h3>{{ total_tasks }}</h3>
+        </div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-info">
+            <span class="stat-label">نرخ تکمیل کل</span>
+            <h3>{{ completion_rate }}%</h3>
+        </div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-info">
+            <span class="stat-label">تسک‌های تکمیل‌شده</span>
+            <h3>{{ done_count }}</h3>
+        </div>
+    </div>
+    <div class="stat-card stat-amber">
+        <div class="stat-info">
+            <span class="stat-label">تسک‌های عقب‌افتاده</span>
+            <h3>{{ overdue_count }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="reports-charts-grid">
+    <section class="glass-panel">
+        <h3 class="side-panel-title">توزیع وظایف بر اساس وضعیت</h3>
+        <div class="bar-chart-list">
+            {% for item in status_stats %}
+            <div class="bar-chart-item">
+                <div class="progress-header">
+                    <span>{{ item.label }}</span>
+                    <span>{{ item.count }} تسک ({{ item.pct }}%)</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="chart-fill {{ item.color }}" style="width: {{ item.pct }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="glass-panel">
+        <h3 class="side-panel-title">توزیع وظایف بر اساس اولویت</h3>
+        <div class="bar-chart-list">
+            {% for item in priority_stats %}
+            <div class="bar-chart-item">
+                <div class="progress-header">
+                    <span>{{ item.label }}</span>
+                    <span>{{ item.count }} تسک ({{ item.pct }}%)</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="chart-fill {{ item.color }}" style="width: {{ item.pct }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<section class="glass-panel report-table-panel">
+    <h3 class="side-panel-title">گزارش پیشرفت به تفکیک پروژه</h3>
+    {% if projects %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>نام پروژه</th>
+                    <th>وضعیت</th>
+                    <th>کل تسک‌ها</th>
+                    <th>انجام شده</th>
+                    <th>درصد پیشرفت</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td class="td-strong">
+                        <a href="{% url 'projects:project_detail' project.pk %}" class="project-title-link">{{ project.title }}</a>
+                    </td>
+                    <td><span class="badge badge-{{ project.status }}">{{ project.get_status_display }}</span></td>
+                    <td>{{ project.total_tasks }}</td>
+                    <td>{{ project.done_tasks }}</td>
+                    <td class="td-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ project.progress_percentage }}%;"></div>
+                        </div>
+                        <span>{{ project.progress_percentage }}%</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="side-empty-text">هنوز پروژه‌ای برای گزارش‌گیری ثبت نشده است.</p>
+    {% endif %}
+</section>
+{% endblock %}

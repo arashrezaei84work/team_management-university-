@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}وظایف و تسک‌ها | TaskPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <h1>وظایف و تسک‌ها</h1>
+        <p>پیگیری سریع تمام وظایف اختصاص‌یافته به شما و کل پروژه‌های تیم</p>
+    </div>
+    <div class="filter-pills">
+        <a href="?scope=mine&status={{ status_filter }}&priority={{ priority_filter }}" class="filter-pill {% if scope == 'mine' %}active{% endif %}">تسک‌های من</a>
+        <a href="?scope=all&status={{ status_filter }}&priority={{ priority_filter }}" class="filter-pill {% if scope == 'all' %}active{% endif %}">همه تسک‌های تیم</a>
+    </div>
+</div>
+
+<div class="filter-toolbar">
+    <div class="filter-pills">
+        <a href="?scope={{ scope }}&status=all&priority={{ priority_filter }}" class="filter-pill {% if status_filter == 'all' %}active{% endif %}">همه وضعیت‌ها</a>
+        <a href="?scope={{ scope }}&status=todo&priority={{ priority_filter }}" class="filter-pill {% if status_filter == 'todo' %}active{% endif %}">برای انجام</a>
+        <a href="?scope={{ scope }}&status=in_progress&priority={{ priority_filter }}" class="filter-pill {% if status_filter == 'in_progress' %}active{% endif %}">در حال انجام</a>
+        <a href="?scope={{ scope }}&status=review&priority={{ priority_filter }}" class="filter-pill {% if status_filter == 'review' %}active{% endif %}">در انتظار بررسی</a>
+        <a href="?scope={{ scope }}&status=done&priority={{ priority_filter }}" class="filter-pill {% if status_filter == 'done' %}active{% endif %}">انجام شده</a>
+    </div>
+
+    <div class="filter-pills">
+        <a href="?scope={{ scope }}&status={{ status_filter }}&priority=all" class="filter-pill {% if priority_filter == 'all' %}active{% endif %}">همه اولویت‌ها</a>
+        <a href="?scope={{ scope }}&status={{ status_filter }}&priority=high" class="filter-pill {% if priority_filter == 'high' %}active{% endif %}">فوری</a>
+        <a href="?scope={{ scope }}&status={{ status_filter }}&priority=medium" class="filter-pill {% if priority_filter == 'medium' %}active{% endif %}">متوسط</a>
+        <a href="?scope={{ scope }}&status={{ status_filter }}&priority=low" class="filter-pill {% if priority_filter == 'low' %}active{% endif %}">کم</a>
+    </div>
+</div>
+
+<section class="glass-panel">
+    {% if tasks %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>عنوان وظیفه</th>
+                    <th>پروژه</th>
+                    <th>مسئول</th>
+                    <th>وضعیت</th>
+                    <th>اولویت</th>
+                    <th>مهلت انجام</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td class="td-strong">{{ task.title }}</td>
+                    <td>{{ task.project.title }}</td>
+                    <td>{{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"بدون مسئول" }}</td>
+                    <td><span class="badge badge-completed">{{ task.get_status_display }}</span></td>
+                    <td><span class="task-priority priority-{{ task.priority }} no-margin">{{ task.get_priority_display }}</span></td>
+                    <td class="{% if task.due_date and task.due_date < today and task.status != 'done' %}text-overdue{% endif %}">
+                        {{ task.due_date|date:"Y/m/d"|default:"—" }}
+                    </td>
+                    <td>
+                        <a href="{% url 'projects:project_detail' task.project.pk %}" class="project-enter-link">مشاهده در برد ←</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-inline-state">
+        <h3>وظیفه‌ای برای نمایش وجود ندارد!</h3>
+        <p>با تغییر فیلترها یا تعریف تسک جدید در برد پروژه‌ها، لیست وظایف شما اینجا نمایش داده می‌شود.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}اعضای تیم | TaskPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <h1>اعضای تیم</h1>
+        <p>فهرست هم‌تیمی‌های فعال در {{ projects_count }} پروژه مشترک شما</p>
+    </div>
+</div>
+
+<section class="glass-panel">
+    {% if members %}
+    <div class="team-grid">
+        {% for member in members %}
+        <div class="member-card">
+            <div class="member-top">
+                <div class="member-avatar">
+                    {% if member.profile.avatar %}
+                        <img src="{{ member.profile.avatar.url }}" alt="{{ member.username }}">
+                    {% else %}
+                        {{ member.username|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+                <div class="member-info">
+                    <h3>{{ member.get_full_name|default:member.username }}</h3>
+                    <span class="member-role">{{ member.profile.role_title|default:"عضو تیم" }}</span>
+                    <span class="member-username">@{{ member.username }}</span>
+                </div>
+            </div>
+
+            <div class="member-stats">
+                <div class="member-stat-box">
+                    <span>تسک‌های فعال</span>
+                    <strong>{{ member.active_tasks_count }}</strong>
+                </div>
+                <div class="member-stat-box">
+                    <span>تکمیل‌شده</span>
+                    <strong class="text-success">{{ member.done_tasks_count }}</strong>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-inline-state">
+        <h3>هنوز هم‌تیمی اضافه نشده است!</h3>
+        <p>از داخل هر پروژه، اعضای جدید را با نام کاربری به تیم اضافه کنید.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
