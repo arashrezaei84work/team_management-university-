@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from projects.models import Project
+from django.core.validators import FileExtensionValidator
 
 
 class Task(models.Model):
@@ -54,8 +55,10 @@ class Task(models.Model):
     due_date = models.DateField(null=True, blank=True, verbose_name='مهلت انجام')
     attachment = models.FileField(
         upload_to='task_attachments/',
-        null=True,
-        blank=True,
+        null=True, blank=True,
+        validators=[FileExtensionValidator(
+            allowed_extensions=['pdf', 'png', 'jpg', 'jpeg', 'docx', 'xlsx', 'zip']
+        )],
         verbose_name='فایل پیوست'
     )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ ثبت')
