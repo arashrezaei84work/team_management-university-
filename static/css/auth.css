@@ -121,3 +121,64 @@ body {
     border: 1px solid rgba(239, 68, 68, 0.4);
     color: #fca5a5;
 }
+
+
+/* استایل فرم‌ها و پیام‌های صفحات بازیابی رمز عبور */
+.auth-form p {
+    margin-bottom: 16px;
+}
+
+.auth-form label {
+    display: block;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+}
+
+.auth-form input[type="email"],
+.auth-form input[type="password"],
+.auth-form input[type="text"] {
+    width: 100%;
+    padding: 11px 14px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    color: #f8fafc;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+.auth-form .helptext,
+.auth-form ul {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.6;
+    list-style: none;
+}
+
+.auth-form ul.errorlist {
+    color: #fca5a5;
+    margin-bottom: 8px;
+}
+
+.auth-message {
+    text-align: center;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.7;
+    margin-bottom: 24px;
+}
+
+.btn-link {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
