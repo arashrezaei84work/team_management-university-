@@ -154,8 +154,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderAttachment(url, name) {
         const box = document.getElementById('detailAttachmentBox');
+        box.innerHTML = '';
         if (url) {
-            box.innerHTML = `📎 فایل پیوست: <a href="${url}" target="_blank" style="color: #818cf8; text-decoration: none; font-weight: 600;">${name}</a>`;
+            box.append('📎 فایل پیوست: ');
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.style.cssText = 'color:#818cf8;text-decoration:none;font-weight:600;';
+            a.textContent = name;
+            box.appendChild(a);
         } else {
             box.textContent = 'فایل پیوستی برای این وظیفه بارگذاری نشده است.';
         }
