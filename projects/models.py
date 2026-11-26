@@ -52,11 +52,15 @@ class Project(models.Model):
 
     @property
     def progress_percentage(self):
-        total_tasks = self.tasks.count()
+        if hasattr(self, 'total_tasks') and hasattr(self, 'done_tasks'):
+            total_tasks = self.total_tasks
+            done_tasks = self.done_tasks
+        else:
+            total_tasks = self.tasks.count()
+            done_tasks = self.tasks.filter(status='done').count()
+
         if total_tasks == 0:
             return 0
-        done_tasks = self.tasks.filter(status='done').count()
         return int((done_tasks / total_tasks) * 100)
-
 
     objects = ProjectQuerySet.as_manager()

@@ -7,7 +7,9 @@ from .models import Project
 from .forms import ProjectForm
 from tasks.models import Task
 from tasks.forms import TaskForm
-
+import calendar
+from django.utils import timezone
+from django.db.models import Count
 
 @login_required
 def dashboard_view(request):
@@ -121,3 +123,205 @@ def delete_project_view(request, pk):
         return redirect('projects:dashboard')
 
     return redirect('projects:project_detail', pk=pk)
+
+
+
+@login_required
+def my_projects_view(request):
+    status_filter = request.GET.get('status', 'all')
+    search_query = request.GET.get('q', '').strip()
+
+    projects = Project.objects.filter(
+        Q(owner=request.user) | Q(members=request.user)
+    ).distinct().with_progress()
+
+    if status_filter in ['active', 'completed', 'archived']:
+        projects = projects.filter(status=status_filter)
+
+    if search_query:
+        projects = projects.filter(
+            Q(title__icontains=search_query) | Q(description__icontains=search_query)
+        )
+
+    context = {
+        'projects': projects,
+        'status_filter': status_filter,
+        'search_query': search_query,
+        'form': ProjectForm(),
+    }
+    return render(request, 'projects/my_projects.html', context)
+
+
+@login_required
+def my_tasks_view(request):
+    scope = request.GET.get('scope', 'mine')
+    status_filter = request.GET.get('status', 'all')
+    priority_filter = request.GET.get('priority', 'all')
+
+    user_projects = Project.objects.filter(
+        Q(owner=request.user) | Q(members=request.user)
+    ).distinct()
+
+    if scope == 'all':
+        tasks = Task.objects.filter(project__in=user_projects)
+    else:
+        tasks = Task.objects.filter(assigned_to=request.user)
+
+    tasks = tasks.select_related('project', 'assigned_to')
+
+    if status_filter in ['todo', 'in_progress', 'review', 'done']:
+        tasks = tasks.filter(status=status_filter)
+
+    if priority_filter in ['low', 'medium', 'high']:
+        tasks = tasks.filter(priority=priority_filter)
+
+    context = {
+        'tasks': tasks,
+        'scope': scope,
+        'status_filter': status_filter,
+        'priority_filter': priority_filter,
+        'today': timezone.localdate(),
+    }
+    return render(request, 'projects/my_tasks.html', context)
+
+
+@login_required
+def calendar_view(request):
+    today = timezone.localdate()
+    try:
+        year = int(request.GET.get('year', today.year))
+        month = int(request.GET.get('month', today.month))
+        if not (1 <= month <= 12):
+            month = today.month
+    except ValueError:
+        year, month = today.year, today.month
+
+    prev_month, prev_year = (12, year - 1) if month == 1 else (month - 1, year)
+    next_month, next_year = (1, year + 1) if month == 12 else (month + 1, year)
+
+    user_projects = Project.objects.filter(
+        Q(owner=request.user) | Q(members=request.user)
+    ).distinct()
+
+    month_tasks = Task.objects.filter(
+        project__in=user_projects,
+        due_date__year=year,
+        due_date__month=month
+    ).select_related('project', 'assigned_to')
+
+    tasks_by_day = {}
+    for task in month_tasks:
+        tasks_by_day.setdefault(task.due_date.day, []).append(task)
+
+    cal = calendar.Calendar(firstweekday=5)  # شروع هفته از شنبه
+    weeks = []
+    for week in cal.monthdayscalendar(year, month):
+        week_data = []
+        for day in week:
+            week_data.append({
+                'day': day,
+                'is_today': (day == today.day and month == today.month and year == today.year),
+                'tasks': tasks_by_day.get(day, []) if day != 0 else [],
+            })
+        weeks.append(week_data)
+
+    overdue_tasks = Task.objects.filter(
+        project__in=user_projects,
+        due_date__lt=today
+    ).exclude(status='done').select_related('project')[:6]
+
+    upcoming_tasks = Task.objects.filter(
+        project__in=user_projects,
+        due_date__gte=today
+    ).exclude(status='done').select_related('project').order_by('due_date')[:6]
+
+    month_names = [
+        '', 'ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن',
+        'جولای', 'آگوست', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'
+    ]
+
+    context = {
+        'year': year,
+        'month': month,
+        'month_name': month_names[month],
+        'prev_year': prev_year,
+        'prev_month': prev_month,
+        'next_year': next_year,
+        'next_month': next_month,
+        'weeks': weeks,
+        'overdue_tasks': overdue_tasks,
+        'upcoming_tasks': upcoming_tasks,
+    }
+    return render(request, 'projects/calendar.html', context)
+
+
+@login_required
+def team_members_view(request):
+    user_projects = Project.objects.filter(
+        Q(owner=request.user) | Q(members=request.user)
+    ).distinct()
+
+    members = User.objects.filter(
+        Q(owned_projects__in=user_projects) | Q(joined_projects__in=user_projects)
+    ).select_related('profile').distinct().annotate(
+        active_tasks_count=Count(
+            'assigned_tasks',
+            filter=Q(assigned_tasks__project__in=user_projects) & ~Q(assigned_tasks__status='done'),
+            distinct=True
+        ),
+        done_tasks_count=Count(
+            'assigned_tasks',
+            filter=Q(assigned_tasks__project__in=user_projects, assigned_tasks__status='done'),
+            distinct=True
+        ),
+    )
+
+    context = {
+        'members': members,
+        'projects_count': user_projects.count(),
+    }
+    return render(request, 'projects/team_members.html', context)
+
+
+@login_required
+def reports_view(request):
+    today = timezone.localdate()
+    user_projects = Project.objects.filter(
+        Q(owner=request.user) | Q(members=request.user)
+    ).distinct().with_progress()
+
+    all_tasks = Task.objects.filter(project__in=user_projects)
+    total_tasks = all_tasks.count()
+
+    todo_count = all_tasks.filter(status='todo').count()
+    in_progress_count = all_tasks.filter(status='in_progress').count()
+    review_count = all_tasks.filter(status='review').count()
+    done_count = all_tasks.filter(status='done').count()
+    overdue_count = all_tasks.filter(due_date__lt=today).exclude(status='done').count()
+
+    high_count = all_tasks.filter(priority='high').count()
+    medium_count = all_tasks.filter(priority='medium').count()
+    low_count = all_tasks.filter(priority='low').count()
+
+    def pct(part):
+        return int((part / total_tasks) * 100) if total_tasks > 0 else 0
+
+    context = {
+        'projects': user_projects,
+        'total_tasks': total_tasks,
+        'done_count': done_count,
+        'overdue_count': overdue_count,
+        'completion_rate': pct(done_count),
+        'status_stats': [
+            {'label': 'برای انجام', 'count': todo_count, 'pct': pct(todo_count), 'color': 'bar-purple'},
+            {'label': 'در حال انجام', 'count': in_progress_count, 'pct': pct(in_progress_count), 'color': 'bar-blue'},
+            {'label': 'در انتظار بررسی', 'count': review_count, 'pct': pct(review_count), 'color': 'bar-amber'},
+            {'label': 'تکمیل شده', 'count': done_count, 'pct': pct(done_count), 'color': 'bar-green'},
+        ],
+        'priority_stats': [
+            {'label': 'فوری (High)', 'count': high_count, 'pct': pct(high_count), 'color': 'bar-danger'},
+            {'label': 'متوسط (Medium)', 'count': medium_count, 'pct': pct(medium_count), 'color': 'bar-amber'},
+            {'label': 'کم (Low)', 'count': low_count, 'pct': pct(low_count), 'color': 'bar-green'},
+        ],
+    }
+    return render(request, 'projects/reports.html', context)
