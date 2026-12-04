@@ -301,11 +301,21 @@
                 <label for="memberUsername">نام کاربری (Username)</label>
                 <input type="text" name="username" id="memberUsername" class="form-input" placeholder="مثلاً: ali_dev" required>
             </div>
+            <div class="form-group">
+                <label for="memberRole">نقش در این پروژه</label>
+                <select name="role" id="memberRole" class="form-input">
+                    <option value="lead">سرپرست تیم (Team Lead)</option>
+                    <option value="backend">توسعه‌دهنده بک‌اند</option>
+                    <option value="frontend">توسعه‌دهنده فرانت‌اند</option>
+                    <option value="ui_ux">طراح UI/UX</option>
+                    <option value="qa">تستر و کنترل کیفیت</option>
+                    <option value="member" selected>عضو تیم</option>
+                </select>
+            </div>
             <button type="submit" class="btn btn-primary btn-full">افزودن به پروژه</button>
         </form>
     </div>
 </div>
-
 <!-- ==================== مودال ۴: ویرایش پروژه (مخصوص مدیر پروژه) ==================== -->
 <div class="modal-overlay" id="editProjectModal">
     <div class="modal-box">

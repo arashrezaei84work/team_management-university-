@@ -463,3 +463,280 @@
         font-size: 0.82rem;
     }
 }
+
+
+
+
+
+/* ==================== منوی کشویی کاربر در سایدبار ==================== */
+.user-menu-wrapper {
+    position: relative;
+}
+
+.user-card-btn {
+    width: 100%;
+    cursor: pointer;
+    text-align: right;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.user-card-btn:hover {
+    border-color: var(--border-hover);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.avatar-circle {
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-chevron {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    transition: transform 0.2s ease;
+}
+
+.user-chevron.rotated {
+    transform: rotate(180deg);
+}
+
+.user-dropdown {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 10px);
+    right: 0;
+    left: 0;
+    background: #131830;
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    z-index: 220;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-dropdown.open {
+    display: flex;
+}
+
+.user-dropdown a {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: background 0.2s ease;
+}
+
+.user-dropdown a:hover {
+    background: rgba(99, 102, 241, 0.16);
+}
+
+.user-dropdown a.dropdown-danger {
+    color: #fca5a5;
+}
+
+.user-dropdown a.dropdown-danger:hover {
+    background: rgba(239, 68, 68, 0.16);
+}
+
+/* ==================== صفحه پروفایل و نقش‌ها ==================== */
+.profile-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.profile-main {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.profile-identity-card {
+    text-align: center;
+}
+
+.profile-avatar-lg {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    border: 3px solid rgba(129, 140, 248, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #fff;
+    overflow: hidden;
+}
+
+.profile-avatar-lg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-identity-card h2 {
+    font-size: 1.2rem;
+    color: #fff;
+    margin-bottom: 6px;
+}
+
+.profile-role-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.18);
+    color: #a5b4fc;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.profile-username {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.profile-bio {
+    font-size: 0.86rem;
+    color: #cbd5e1;
+    line-height: 1.65;
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(15, 20, 42, 0.65);
+    border: 1px solid var(--border-glass);
+}
+
+.profile-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: right;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+}
+
+.profile-meta-list span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.profile-meta-list strong {
+    font-size: 0.85rem;
+    color: #fff;
+    word-break: break-word;
+}
+
+.profile-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* بج‌های رنگ‌بندی نقش‌ها */
+.role-pill {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.role-owner { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+.role-lead { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
+.role-backend { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+.role-frontend { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+.role-ui_ux { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; }
+.role-qa { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+.role-member { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+/* صفحه تغییر رمز عبور */
+.password-change-panel {
+    max-width: 520px;
+}
+
+.password-change-form p {
+    margin-bottom: 16px;
+}
+
+.password-change-form label {
+    display: block;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+}
+
+.password-change-form input {
+    width: 100%;
+    padding: 11px 14px;
+    background: #0b0f20;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 0.9rem;
+}
+
+.password-change-form ul {
+    list-style: none;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.password-change-form ul.errorlist {
+    color: #fca5a5;
+}
+
+@media (max-width: 1024px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* فرم تغییر نقش سازمانی داخل کارت عضو تیم */
+.member-role-form {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-glass);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.member-role-input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+}
+
+.member-role-btn {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    border-radius: 10px;
+}

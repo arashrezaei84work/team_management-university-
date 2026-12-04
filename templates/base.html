@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}داشبورد | مدیریت پروژه{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/more_styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2"> 
+    <link rel="stylesheet" href="{% static 'css/more_styles.css' %}?v=2">
 </head>
 <body>
     <div class="app-layout">
@@ -82,18 +82,34 @@
             {% endwith %}
 
             <div class="sidebar-footer">
-                <div class="user-card">
+            <div class="user-menu-wrapper"> 
+                <div class="user-dropdown" id="userDropdown">
+                    <a href="{% url 'accounts:profile' %}">👤 پروفایل و نقش‌های من</a>
+                    <a href="{% url 'accounts:password_change' %}">🔒 تغییر رمز عبور</a>
+                    <a href="{% url 'accounts:logout' %}" class="dropdown-danger">🚪 خروج از حساب</a>
+                </div>
+
+                <button type="button" class="user-card user-card-btn" onclick="toggleUserMenu()">
                     <div class="user-info">
                         <div class="avatar-circle">
-                            {{ user.username|slice:":1"|upper }}
+                            {% if user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}">
+                            {% else %}
+                                {{ user.username|slice:":1"|upper }}
+                            {% endif %}
                         </div>
                         <div class="user-meta">
-                            <h4>{{ user.username }}</h4>
+                            <h4>{{ user.get_full_name|default:user.username }}</h4>
                             <span>{{ user.profile.role_title|default:"عضو تیم" }}</span>
                         </div>
                     </div>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </div>
+                    <span class="user-chevron" id="userChevron">⌄</span>
+                </button>
+            </div>
+
+
+
+
 
                 <a href="{% url 'accounts:logout' %}" class="logout-link">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -116,10 +132,11 @@
         </main>
     </div>
 
-    <script>
+<script>
         function openModal(id) {
             document.getElementById(id).classList.add('active');
         }
+
         function closeModal(id) {
             document.getElementById(id).classList.remove('active');
         }
@@ -130,9 +147,28 @@
             if (sidebar && backdrop) {
                 sidebar.classList.toggle('open');
                 backdrop.classList.toggle('active');
+            }
         }
-}
+
+        function toggleUserMenu() {
+            const menu = document.getElementById('userDropdown');
+            const chevron = document.getElementById('userChevron');
+            if (menu) {
+                menu.classList.toggle('open');
+                if (chevron) chevron.classList.toggle('rotated');
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.querySelector('.user-menu-wrapper');
+            const menu = document.getElementById('userDropdown');
+            const chevron = document.getElementById('userChevron');
+            if (wrapper && menu && !wrapper.contains(e.target)) {
+                menu.classList.remove('open');
+                if (chevron) chevron.classList.remove('rotated');
+            }
+        });
     </script>
-    {% block extra_js %}{% endblock %}
+        {% block extra_js %}{% endblock %}
 </body>
 </html>

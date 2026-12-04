@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}پروفایل کاربری | TaskPro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title">
+        <h1>پروفایل و نقش‌های من</h1>
+        <p>مدیریت اطلاعات حساب، تصویر پروفایل و مشاهده نقش‌های شما در پروژه‌های تیمی</p>
+    </div>
+    <a href="{% url 'accounts:password_change' %}" class="btn btn-outline">
+        🔒 تغییر رمز عبور
+    </a>
+</div>
+
+<div class="profile-layout">
+    <!-- ستون کناری: کارت هویت و آمار عملکرد -->
+    <aside class="profile-sidebar">
+        <div class="glass-panel profile-identity-card">
+            <div class="profile-avatar-lg">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" id="avatarPreview">
+                {% else %}
+                    <span id="avatarPlaceholder">{{ user.username|slice:":1"|upper }}</span>
+                {% endif %}
+            </div>
+
+            <h2>{{ user.get_full_name|default:user.username }}</h2>
+            <span class="profile-role-badge">{{ user.profile.role_title|default:"عضو تیم" }}</span>
+            <p class="profile-username">@{{ user.username }}</p>
+
+            {% if user.profile.bio %}
+                <p class="profile-bio">{{ user.profile.bio }}</p>
+            {% endif %}
+
+            <div class="profile-meta-list">
+                <div>
+                    <span>ایمیل</span>
+                    <strong>{{ user.email|default:"ثبت نشده" }}</strong>
+                </div>
+                <div>
+                    <span>تاریخ عضویت</span>
+                    <strong>{{ user.date_joined|date:"Y/m/d" }}</strong>
+                </div>
+            </div>
+
+            <div class="profile-stats-grid">
+                <div class="member-stat-box">
+                    <span>پروژه‌ها</span>
+                    <strong>{{ projects_count }}</strong>
+                </div>
+                <div class="member-stat-box">
+                    <span>تسک فعال</span>
+                    <strong>{{ active_tasks }}</strong>
+                </div>
+                <div class="member-stat-box">
+                    <span>تکمیل‌شده</span>
+                    <strong class="text-success">{{ done_tasks }}</strong>
+                </div>
+                <div class="member-stat-box">
+                    <span>نرخ انجام</span>
+                    <strong>{{ completion_rate }}%</strong>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ستون اصلی: نقش‌ها در پروژه‌ها + فرم ویرایش اطلاعات -->
+    <div class="profile-main">
+        <!-- بخش ۱: نقش‌های کاربر به تفکیک هر پروژه -->
+        <section class="glass-panel">
+            <h3 class="side-panel-title">🛡️ نقش‌ها و دسترسی‌های من در پروژه‌ها</h3>
+            {% if project_roles %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>نام پروژه</th>
+                            <th>نقش شما</th>
+                            <th>تسک‌های من</th>
+                            <th>پیشرفت پروژه</th>
+                            <th>تاریخ عضویت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in project_roles %}
+                        <tr>
+                            <td class="td-strong">
+                                <a href="{% url 'projects:project_detail' item.project.pk %}" class="project-title-link">
+                                    {{ item.project.title }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="role-pill role-{{ item.role_code }}">{{ item.role_label }}</span>
+                            </td>
+                            <td>{{ item.my_tasks_count }} وظیفه</td>
+                            <td class="td-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: {{ item.project.progress_percentage }}%;"></div>
+                                </div>
+                                <span>{{ item.project.progress_percentage }}%</span>
+                            </td>
+                            <td>{{ item.joined_at|date:"Y/m/d" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="side-empty-text">هنوز عضو هیچ پروژه‌ای نشده‌اید.</p>
+            {% endif %}
+        </section>
+
+        <!-- بخش ۲: ویرایش اطلاعات حساب و پروفایل -->
+        <section class="glass-panel">
+            <h3 class="side-panel-title">✏️ ویرایش اطلاعات کاربری و پروفایل</h3>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group form-grid-2">
+                    <div>
+                        <label>نام</label>
+                        {{ user_form.first_name }}
+                    </div>
+                    <div>
+                        <label>نام خانوادگی</label>
+                        {{ user_form.last_name }}
+                    </div>
+                </div>
+
+                <div class="form-group form-grid-2">
+                    <div>
+                        <label>ایمیل</label>
+                        {{ user_form.email }}
+                    </div>
+                    <div>
+                        <label>نقش سازمانی در شرکت</label>
+                        {% if user.is_superuser or user.is_staff %}
+                            {{ profile_form.role_title }}
+                        {% else %}
+                            <input type="text" class="form-input" value="{{ user.profile.role_title|default:'عضو تیم' }}" disabled>
+                            <small style="color: var(--text-muted); font-size: 0.75rem;">تغییر نقش سازمانی فقط توسط مدیر سیستم انجام می‌شود.</small>
+                        {% endif %}
+                    </div>
+                </div>
+
+
+
+
+                <div class="form-group">
+                    <label>تصویر پروفایل (فرمت مجاز: PNG, JPG)</label>
+                    {{ profile_form.avatar }}
+                </div>
+
+                <div class="form-group">
+                    <label>بیوگرافی کوتاه</label>
+                    {{ profile_form.bio }}
+                </div>
+
+                <button type="submit" class="btn btn-primary">ذخیره تغییرات پروفایل</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
