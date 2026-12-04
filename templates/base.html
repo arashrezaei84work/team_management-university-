@@ -11,6 +11,17 @@
 <body>
     <div class="app-layout">
         <!-- سایدبار راست TaskPro -->
+
+        <!-- نوار بالای مخصوص موبایل و تبلت -->
+        <header class="mobile-topbar">
+            <button type="button" class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="باز کردن منو">
+                ☰
+            </button>
+            <div class="mobile-brand">TaskPro</div>
+        </header>
+
+        <!-- پس‌زمینه تیره هنگام باز بودن منو در موبایل -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
         <aside class="sidebar">
             <div class="brand">
                 <h2>TaskPro</h2>
@@ -112,6 +123,15 @@
         function closeModal(id) {
             document.getElementById(id).classList.remove('active');
         }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (sidebar && backdrop) {
+                sidebar.classList.toggle('open');
+                backdrop.classList.toggle('active');
+        }
+}
     </script>
     {% block extra_js %}{% endblock %}
 </body>
