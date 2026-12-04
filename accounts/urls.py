@@ -29,4 +29,13 @@ urlpatterns = [
         template_name='accounts/password_reset_complete.html'
     ), name='password_reset_complete'),
 
+
+    path('profile/', views.profile_view, name='profile'),
+    path('password-change/', auth_views.PasswordChangeView.as_view(
+        template_name='accounts/password_change.html',
+        success_url=reverse_lazy('accounts:profile')
+    ), name='password_change'),
+
+
+    path('update-role/<int:user_id>/', views.update_user_role_view, name='update_user_role'),
 ]

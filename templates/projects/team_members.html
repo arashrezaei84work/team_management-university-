@@ -31,14 +31,22 @@
             </div>
 
             <div class="member-stats">
-                <div class="member-stat-box">
-                    <span>تسک‌های فعال</span>
-                    <strong>{{ member.active_tasks_count }}</strong>
-                </div>
-                <div class="member-stat-box">
-                    <span>تکمیل‌شده</span>
-                    <strong class="text-success">{{ member.done_tasks_count }}</strong>
-                </div>
+                {% if user.is_superuser or user.is_staff %}
+                    <form method="POST" action="{% url 'accounts:update_user_role' member.id %}" class="member-role-form">
+                        {% csrf_token %}
+                        <input
+                            type="text"
+                            name="role_title"
+                            value="{{ member.profile.role_title|default:'' }}"
+                            class="form-input member-role-input"
+                            placeholder="نقش در شرکت..."
+                        >
+                        <button type="submit" class="btn btn-outline member-role-btn">ثبت</button>
+                    </form>
+                {% endif %}
+
+
+
             </div>
         </div>
         {% endfor %}

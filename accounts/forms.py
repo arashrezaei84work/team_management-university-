@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-
+from .models import Profile
 
 class UserRegistrationForm(UserCreationForm):
     first_name = forms.CharField(
@@ -21,16 +21,10 @@ class UserRegistrationForm(UserCreationForm):
         label='ایمیل',
         widget=forms.EmailInput(attrs={'class': 'form-input', 'placeholder': 'example@mail.com'})
     )
-    role_title = forms.CharField(
-        max_length=100,
-        required=True,
-        label='عنوان تخصصی در تیم',
-        widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'مثال: توسعه‌دهنده فرانت‌اند، مدیر پروژه...'})
-    )
 
     class Meta:
         model = User
-        fields = ['username', 'first_name', 'last_name', 'email', 'role_title', 'password1', 'password2']
+        fields = ['username', 'first_name', 'last_name', 'email', 'password1', 'password2']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -70,3 +64,32 @@ class UserLoginForm(AuthenticationForm):
             'class': 'form-input',
             'placeholder': 'رمز عبور خود را وارد کنید'
         })
+
+
+
+class UserUpdateForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'email']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'نام'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'نام خانوادگی'}),
+            'email': forms.EmailInput(attrs={'class': 'form-input', 'placeholder': 'ایمیل'}),
+        }
+
+
+class ProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['role_title', 'avatar', 'bio']
+        widgets = {
+            'role_title': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'مثلاً: Team Lead یا Backend Developer'}),
+            'avatar': forms.FileInput(attrs={'class': 'form-input', 'accept': 'image/png,image/jpeg'}),
+            'bio': forms.Textarea(attrs={'class': 'form-input', 'rows': 3, 'placeholder': 'معرفی کوتاه، مهارت‌ها و تخصص‌های شما...'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        if not (user and (user.is_superuser or user.is_staff)):
+            self.fields.pop('role_title', None)

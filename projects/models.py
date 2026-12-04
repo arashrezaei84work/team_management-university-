@@ -64,3 +64,44 @@ class Project(models.Model):
         return int((done_tasks / total_tasks) * 100)
 
     objects = ProjectQuerySet.as_manager()
+
+
+class ProjectMembership(models.Model):
+    ROLE_CHOICES = [
+        ('owner', 'مدیر پروژه'),
+        ('lead', 'سرپرست تیم (Team Lead)'),
+        ('backend', 'توسعه‌دهنده بک‌اند'),
+        ('frontend', 'توسعه‌دهنده فرانت‌اند'),
+        ('ui_ux', 'طراح UI/UX'),
+        ('qa', 'تستر و کنترل کیفیت'),
+        ('member', 'عضو تیم'),
+    ]
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='memberships',
+        verbose_name='پروژه'
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='project_memberships',
+        verbose_name='کاربر'
+    )
+    role = models.CharField(
+        max_length=20,
+        choices=ROLE_CHOICES,
+        default='member',
+        verbose_name='نقش در پروژه'
+    )
+    joined_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ عضویت')
+
+    class Meta:
+        unique_together = ('project', 'user')
+        ordering = ['-joined_at']
+        verbose_name = 'عضویت پروژه'
+        verbose_name_plural = 'عضویت‌های پروژه'
+
+    def __str__(self):
+        return f"{self.user.username} - {self.project.title} ({self.get_role_display()})"

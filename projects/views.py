@@ -10,6 +10,8 @@ from tasks.forms import TaskForm
 import calendar
 from django.utils import timezone
 from django.db.models import Count
+from .models import Project, ProjectMembership
+
 
 @login_required
 def dashboard_view(request):
@@ -30,6 +32,17 @@ def dashboard_view(request):
             project.save()
             form.save_m2m()
             project.members.add(request.user)
+            ProjectMembership.objects.get_or_create(
+                project=project,
+                user=request.user,
+                defaults={'role': 'owner'}
+            )
+            for member in project.members.exclude(pk=request.user.pk):
+                ProjectMembership.objects.get_or_create(
+                    project=project,
+                    user=member,
+                    defaults={'role': 'member'}
+                )
             messages.success(request, f'پروژه «{project.title}» با موفقیت ایجاد شد.')
             return redirect('projects:project_detail', pk=project.pk)
     else:
@@ -98,15 +111,25 @@ def add_member_view(request, pk):
 
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
+        role = request.POST.get('role', 'member')
+        valid_roles = [choice[0] for choice in ProjectMembership.ROLE_CHOICES]
+        if role not in valid_roles:
+            role = 'member'
+
         try:
             user_to_add = User.objects.get(username=username)
             project.members.add(user_to_add)
-            messages.success(request, f'کاربر {username} به تیم پروژه اضافه شد.')
+            membership, created = ProjectMembership.objects.update_or_create(
+                project=project,
+                user=user_to_add,
+                defaults={'role': role}
+            )
+            action_text = 'اضافه شد' if created else 'بروزرسانی شد'
+            messages.success(request, f'نقش کاربر {username} ({membership.get_role_display()}) در تیم پروژه {action_text}.')
         except User.DoesNotExist:
             messages.error(request, 'کاربری با این نام کاربری یافت نشد.')
 
     return redirect('projects:project_detail', pk=pk)
-
 
 
 @login_required
