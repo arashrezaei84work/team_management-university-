@@ -76,6 +76,7 @@ def project_detail_view(request, pk):
     done_tasks = project.tasks.filter(status='done')
 
     task_form = TaskForm(project=project)
+    project_edit_form = ProjectForm(instance=project)
 
     context = {
         'project': project,
@@ -84,9 +85,9 @@ def project_detail_view(request, pk):
         'review_tasks': review_tasks,
         'done_tasks': done_tasks,
         'task_form': task_form,
+        'project_edit_form': project_edit_form,
     }
     return render(request, 'projects/project_detail.html', context)
-
 
 @login_required
 def add_member_view(request, pk):

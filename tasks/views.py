@@ -103,18 +103,21 @@ def task_detail_api_view(request, task_pk):
             'id': task.id,
             'title': task.title,
             'description': task.description or 'توضیحاتی برای این وظیفه ثبت نشده است.',
+            'raw_description': task.description or '',
             'status': task.get_status_display(),
+            'status_code': task.status,
             'priority': task.priority,
             'priority_display': task.get_priority_display(),
             'assigned_to': (task.assigned_to.get_full_name() or task.assigned_to.username) if task.assigned_to else 'بدون مسئول',
+            'assigned_to_id': task.assigned_to_id or '',
             'created_by': task.created_by.get_full_name() or task.created_by.username,
             'due_date': task.due_date.strftime('%Y/%m/%d') if task.due_date else 'تعیین نشده',
+            'due_date_iso': task.due_date.strftime('%Y-%m-%d') if task.due_date else '',
             'attachment_url': task.attachment.url if task.attachment else None,
             'attachment_name': task.attachment.name.split('/')[-1] if task.attachment else None,
             'comments': comments_data,
         }
     })
-
 
 @login_required
 @require_POST

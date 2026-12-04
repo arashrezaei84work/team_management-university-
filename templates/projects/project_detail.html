@@ -1,115 +1,196 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}{{ project.title }} | برد کانبان{% endblock %}
+
+{% block title %}{{ project.title }} | TaskPro{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div class="page-title">
-        <h1>{{ project.title }}</h1>
-        <p>{{ project.description|default:"برد مدیریت وظایف و پیگیری وضعیت تسک‌های پروژه" }}</p>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h1>{{ project.title }}</h1>
+            <span class="badge badge-{{ project.status }}">{{ project.get_status_display }}</span>
+        </div>
+        <p>{{ project.description|default:"توضیحاتی برای این پروژه ثبت نشده است." }}</p>
     </div>
-    <div style="display: flex; gap: 10px;">
-        {% if user == project.owner %}
-        <button class="btn btn-outline" onclick="openModal('addMemberModal')">
-            👤 + افزودن عضو به تیم
-        </button>
-        
-        <form method="POST" action="{% url 'projects:delete_project' project.pk %}"
-            onsubmit="return confirm('با حذف پروژه، تمام تسک‌های آن هم پاک می‌شوند. مطمئن هستید؟')"
-            style="display: inline;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger">🗑️ حذف پروژه</button>
-        </form>
 
-        {% endif %}
-        <button class="btn btn-primary" onclick="openModal('newTaskModal')">
-            + ایجاد وظیفه جدید
-        </button>
-    </div>
-</div>
-
-<!-- نوار اطلاعات اعضای تیم و پیشرفت -->
-<div class="stat-card" style="margin-bottom: 24px; padding: 16px 22px; flex-wrap: wrap; gap: 16px;">
     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <span style="color: var(--text-muted); font-size: 0.88rem;">اعضای تیم پروژه:</span>
-        {% for member in project.members.all %}
-            <span class="badge badge-completed" style="font-size: 0.8rem;">
-                {{ member.get_full_name|default:member.username }}
-            </span>
-        {% endfor %}
-    </div>
-    <div style="min-width: 220px;">
-        <div class="progress-header">
-            <span>پیشرفت کل</span>
-            <span id="project-progress-text">{{ project.progress_percentage }}%</span>
-        </div>
-        <div class="progress-bar">
-            <div class="progress-fill" id="project-progress-bar" style="width: {{ project.progress_percentage }}%;"></div>
-        </div>
+        <button type="button" class="btn btn-primary" onclick="openModal('newTaskModal')">
+            + افزودن وظیفه
+        </button>
+
+        {% if request.user == project.owner %}
+            <button type="button" class="btn btn-outline" onclick="openModal('addMemberModal')">
+                + افزودن عضو
+            </button>
+            <button type="button" class="btn btn-outline" onclick="openModal('editProjectModal')">
+                ✏️ ویرایش پروژه
+            </button>
+            <form method="POST" action="{% url 'projects:delete_project' project.pk %}" onsubmit="return confirm('آیا از حذف کامل این پروژه و تمام وظایف آن مطمئن هستید؟');" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline" style="color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);">
+                    🗑️ حذف پروژه
+                </button>
+            </form>
+        {% endif %}
     </div>
 </div>
+
+<!-- نوار اطلاعات و پیشرفت پروژه -->
+<section class="glass-panel" style="margin-bottom: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 14px;">
+        <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 0.88rem; color: var(--text-muted);">
+            <span>👤 مدیر پروژه: <strong style="color: #fff;">{{ project.owner.get_full_name|default:project.owner.username }}</strong></span>
+            <span>👥 اعضای تیم: <strong style="color: #fff;">{{ project.members.count }} نفر</strong></span>
+            {% if project.deadline %}
+                <span>📅 مهلت تحویل: <strong style="color: #fff;">{{ project.deadline|date:"Y/m/d" }}</strong></span>
+            {% endif %}
+        </div>
+        <div style="font-size: 0.9rem; font-weight: 700; color: #fff;">
+            پیشرفت کل: <span id="project-progress-text">{{ project.progress_percentage }}%</span>
+        </div>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="project-progress-bar" style="width: {{ project.progress_percentage }}%;"></div>
+    </div>
+</section>
 
 <!-- برد کانبان ۴ ستونه -->
 <div class="kanban-board">
     <!-- ستون ۱: برای انجام -->
     <div class="kanban-column" data-status="todo">
-        <div class="column-header" style="border-color: #94a3b8;">
-            <h3>📝 برای انجام</h3>
+        <div class="column-header">
+            <h3>📋 برای انجام</h3>
             <span class="task-count">{{ todo_tasks.count }}</span>
         </div>
-        <div class="task-list" id="col-todo">
+        <div class="task-list">
             {% for task in todo_tasks %}
-                {% include 'projects/partials/task_card.html' with task=task %}
+            <div class="task-card" draggable="true" data-task-id="{{ task.id }}">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span class="task-priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    {% if request.user == project.owner or request.user == task.created_by %}
+                        <a href="{% url 'tasks:delete_task' task.pk %}" onclick="return confirm('آیا از حذف این وظیفه مطمئن هستید؟');" style="color: #fca5a5; text-decoration: none; font-size: 0.85rem;" title="حذف وظیفه">✕</a>
+                    {% endif %}
+                </div>
+                <h4 class="task-title">{{ task.title }}</h4>
+                {% if task.description %}
+                    <p class="task-desc">{{ task.description|truncatechars:75 }}</p>
+                {% endif %}
+                <div class="task-meta">
+                    <span>👤 {{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"بدون مسئول" }}</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        {% if task.attachment %}<span title="دارای فایل پیوست">📎</span>{% endif %}
+                        <span data-task-count="{{ task.id }}">💬 {{ task.comments.count }}</span>
+                        {% if task.due_date %}<span>📅 {{ task.due_date|date:"m/d" }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </div>
 
     <!-- ستون ۲: در حال انجام -->
     <div class="kanban-column" data-status="in_progress">
-        <div class="column-header" style="border-color: #38bdf8;">
+        <div class="column-header">
             <h3>⚡ در حال انجام</h3>
             <span class="task-count">{{ in_progress_tasks.count }}</span>
         </div>
-        <div class="task-list" id="col-in_progress">
+        <div class="task-list">
             {% for task in in_progress_tasks %}
-                {% include 'projects/partials/task_card.html' with task=task %}
+            <div class="task-card" draggable="true" data-task-id="{{ task.id }}">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span class="task-priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    {% if request.user == project.owner or request.user == task.created_by %}
+                        <a href="{% url 'tasks:delete_task' task.pk %}" onclick="return confirm('آیا از حذف این وظیفه مطمئن هستید؟');" style="color: #fca5a5; text-decoration: none; font-size: 0.85rem;" title="حذف وظیفه">✕</a>
+                    {% endif %}
+                </div>
+                <h4 class="task-title">{{ task.title }}</h4>
+                {% if task.description %}
+                    <p class="task-desc">{{ task.description|truncatechars:75 }}</p>
+                {% endif %}
+                <div class="task-meta">
+                    <span>👤 {{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"بدون مسئول" }}</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        {% if task.attachment %}<span title="دارای فایل پیوست">📎</span>{% endif %}
+                        <span data-task-count="{{ task.id }}">💬 {{ task.comments.count }}</span>
+                        {% if task.due_date %}<span>📅 {{ task.due_date|date:"m/d" }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </div>
 
     <!-- ستون ۳: در انتظار بررسی -->
     <div class="kanban-column" data-status="review">
-        <div class="column-header" style="border-color: #f59e0b;">
+        <div class="column-header">
             <h3>🔍 در انتظار بررسی</h3>
             <span class="task-count">{{ review_tasks.count }}</span>
         </div>
-        <div class="task-list" id="col-review">
+        <div class="task-list">
             {% for task in review_tasks %}
-                {% include 'projects/partials/task_card.html' with task=task %}
+            <div class="task-card" draggable="true" data-task-id="{{ task.id }}">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span class="task-priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    {% if request.user == project.owner or request.user == task.created_by %}
+                        <a href="{% url 'tasks:delete_task' task.pk %}" onclick="return confirm('آیا از حذف این وظیفه مطمئن هستید؟');" style="color: #fca5a5; text-decoration: none; font-size: 0.85rem;" title="حذف وظیفه">✕</a>
+                    {% endif %}
+                </div>
+                <h4 class="task-title">{{ task.title }}</h4>
+                {% if task.description %}
+                    <p class="task-desc">{{ task.description|truncatechars:75 }}</p>
+                {% endif %}
+                <div class="task-meta">
+                    <span>👤 {{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"بدون مسئول" }}</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        {% if task.attachment %}<span title="دارای فایل پیوست">📎</span>{% endif %}
+                        <span data-task-count="{{ task.id }}">💬 {{ task.comments.count }}</span>
+                        {% if task.due_date %}<span>📅 {{ task.due_date|date:"m/d" }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </div>
 
     <!-- ستون ۴: انجام شده -->
     <div class="kanban-column" data-status="done">
-        <div class="column-header" style="border-color: #10b981;">
+        <div class="column-header">
             <h3>✅ انجام شده</h3>
             <span class="task-count">{{ done_tasks.count }}</span>
         </div>
-        <div class="task-list" id="col-done">
+        <div class="task-list">
             {% for task in done_tasks %}
-                {% include 'projects/partials/task_card.html' with task=task %}
+            <div class="task-card" draggable="true" data-task-id="{{ task.id }}">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span class="task-priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    {% if request.user == project.owner or request.user == task.created_by %}
+                        <a href="{% url 'tasks:delete_task' task.pk %}" onclick="return confirm('آیا از حذف این وظیفه مطمئن هستید؟');" style="color: #fca5a5; text-decoration: none; font-size: 0.85rem;" title="حذف وظیفه">✕</a>
+                    {% endif %}
+                </div>
+                <h4 class="task-title">{{ task.title }}</h4>
+                {% if task.description %}
+                    <p class="task-desc">{{ task.description|truncatechars:75 }}</p>
+                {% endif %}
+                <div class="task-meta">
+                    <span>👤 {{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"بدون مسئول" }}</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        {% if task.attachment %}<span title="دارای فایل پیوست">📎</span>{% endif %}
+                        <span data-task-count="{{ task.id }}">💬 {{ task.comments.count }}</span>
+                        {% if task.due_date %}<span>📅 {{ task.due_date|date:"m/d" }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </div>
 </div>
 
-<!-- مودال ثبت تسک جدید -->
+<!-- ==================== مودال ۱: ساخت وظیفه جدید ==================== -->
 <div class="modal-overlay" id="newTaskModal">
     <div class="modal-box">
         <div class="modal-header">
-            <h3>تعریف وظیفه جدید در پروژه</h3>
-            <button class="close-modal" onclick="closeModal('newTaskModal')">&times;</button>
+            <h3>ثبت وظیفه جدید</h3>
+            <button type="button" class="close-modal" onclick="closeModal('newTaskModal')">&times;</button>
         </div>
         <form method="POST" action="{% url 'tasks:create_task' project.pk %}" enctype="multipart/form-data">
             {% csrf_token %}
@@ -121,109 +202,206 @@
                 <label>توضیحات</label>
                 {{ task_form.description }}
             </div>
-            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group form-grid-2">
                 <div>
-                    <label>مسئول انجام</label>
-                    {{ task_form.assigned_to }}
+                    <label>وضعیت</label>
+                    {{ task_form.status }}
                 </div>
                 <div>
                     <label>اولویت</label>
                     {{ task_form.priority }}
                 </div>
             </div>
-            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group form-grid-2">
+                <div>
+                    <label>مسئول انجام</label>
+                    {{ task_form.assigned_to }}
+                </div>
                 <div>
                     <label>مهلت انجام</label>
                     {{ task_form.due_date }}
                 </div>
-                <div>
-                    <label>فایل پیوست (اختیاری)</label>
-                    {{ task_form.attachment }}
-                </div>
             </div>
-            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
-                ثبت وظیفه در برد
-            </button>
-        </form>
-    </div>
-</div>
-
-<!-- مودال افزودن عضو به تیم -->
-<div class="modal-overlay" id="addMemberModal">
-    <div class="modal-box" style="max-width: 400px;">
-        <div class="modal-header">
-            <h3>افزودن هم‌تیمی به پروژه</h3>
-            <button class="close-modal" onclick="closeModal('addMemberModal')">&times;</button>
-        </div>
-        <form method="POST" action="{% url 'projects:add_member' project.pk %}">
-            {% csrf_token %}
             <div class="form-group">
-                <label>نام کاربری (Username) فرد مورد نظر</label>
-                <input type="text" name="username" class="form-input" placeholder="مثال: ali_dev" required>
+                <label>فایل پیوست (اختیاری)</label>
+                {{ task_form.attachment }}
             </div>
-            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
-                افزودن به تیم
-            </button>
+            <button type="submit" class="btn btn-primary btn-full">ثبت وظیفه</button>
         </form>
     </div>
 </div>
 
-<!-- مودال جزئیات تسک و گفتگوی اعضای تیم -->
+<!-- ==================== مودال ۲: جزئیات تسک، پیوست و کامنت آنی ==================== -->
 <div class="modal-overlay" id="taskDetailModal">
-    <div class="modal-box modal-lg">
+    <div class="modal-box" style="max-width: 640px;">
         <div class="modal-header">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <span id="detailPriorityBadge" class="task-priority" style="margin-bottom: 0;"></span>
-                <span id="detailStatusBadge" class="badge badge-completed"></span>
+            <h3 id="detailTitle">عنوان وظیفه</h3>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button type="button" class="btn btn-outline" id="openEditTaskBtn" style="padding: 6px 12px; font-size: 0.82rem;">
+                    ✏️ ویرایش وظیفه
+                </button>
+                <button type="button" class="close-modal" onclick="closeModal('taskDetailModal')">&times;</button>
             </div>
-            <button class="close-modal" onclick="closeModal('taskDetailModal')">&times;</button>
         </div>
 
-        <h2 id="detailTitle" style="font-size: 1.25rem; margin-bottom: 10px; color: #fff;"></h2>
-        <p id="detailDescription" class="detail-desc"></p>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+            <span class="badge badge-active" id="detailStatusBadge">وضعیت</span>
+            <span class="task-priority" style="margin: 0;" id="detailPriorityBadge">اولویت</span>
+        </div>
 
-        <!-- اطلاعات متا -->
-        <div class="detail-meta-grid">
-            <div class="meta-item">
-                <span>مسئول انجام</span>
-                <strong id="detailAssignee">-</strong>
+        <p id="detailDescription" style="color: var(--text-muted); line-height: 1.7; margin-bottom: 16px; font-size: 0.92rem;"></p>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: rgba(15, 20, 42, 0.65); border: 1px solid var(--border-glass); border-radius: 12px; padding: 12px; margin-bottom: 16px; font-size: 0.82rem;">
+            <div>
+                <span style="color: var(--text-muted); display: block;">مسئول انجام</span>
+                <strong id="detailAssignee" style="color: #fff;">—</strong>
             </div>
-            <div class="meta-item">
-                <span>ایجاد کننده</span>
-                <strong id="detailCreator">-</strong>
+            <div>
+                <span style="color: var(--text-muted); display: block;">ایجاد کننده</span>
+                <strong id="detailCreator" style="color: #fff;">—</strong>
             </div>
-            <div class="meta-item">
-                <span>مهلت تحویل</span>
-                <strong id="detailDueDate">-</strong>
+            <div>
+                <span style="color: var(--text-muted); display: block;">مهلت انجام</span>
+                <strong id="detailDueDate" style="color: #fff;">—</strong>
             </div>
         </div>
 
         <!-- بخش فایل پیوست -->
-        <div class="attachment-section">
-            <div id="detailAttachmentBox" style="font-size: 0.85rem; color: var(--text-muted);">
-                فایل پیوستی وجود ندارد.
-            </div>
-            <label class="btn btn-outline" style="padding: 6px 14px; font-size: 0.8rem; cursor: pointer;">
-                📎 آپلود / تغییر فایل
-                <input type="file" id="detailAttachmentInput" style="display: none;">
+        <div style="background: rgba(15, 20, 42, 0.65); border: 1px solid var(--border-glass); border-radius: 12px; padding: 12px; margin-bottom: 18px;">
+            <div id="detailAttachmentBox" style="font-size: 0.86rem; margin-bottom: 10px;"></div>
+            <label style="display: inline-block; font-size: 0.8rem; color: var(--text-muted); cursor: pointer;">
+                📤 بارگذاری یا تغییر فایل پیوست:
+                <input type="file" id="detailAttachmentInput" style="margin-right: 8px; font-size: 0.8rem;">
             </label>
         </div>
 
-        <!-- بخش نظرات و گفتگو -->
-        <div class="comments-section">
-            <h4 style="font-size: 0.95rem; margin-bottom: 12px; color: #e2e8f0;">💬 گفتگوی اعضای تیم</h4>
-            <div id="commentsList" class="comments-list">
-                <!-- نظرات با جاوااسکریپت لود می‌شوند -->
-            </div>
-
-            <form id="commentForm" class="comment-form">
-                <input type="text" id="commentInput" class="form-input" placeholder="نظر یا گزارش پیشرفت خود را بنویسید..." required autocomplete="off">
-                <button type="submit" class="btn btn-primary" style="padding: 10px 20px; border-radius: 12px;">ارسال</button>
+        <!-- بخش نظرات آنی -->
+        <div>
+            <h4 style="margin-bottom: 10px; font-size: 0.95rem;">💬 گفتگو و نظرات تیم</h4>
+            <div id="commentsList" class="comments-list" style="max-height: 220px; overflow-y: auto; margin-bottom: 12px;"></div>
+            <form id="commentForm" style="display: flex; gap: 8px;">
+                <input type="text" id="commentInput" class="form-input" placeholder="نظر خود را بنویسید..." required>
+                <button type="submit" class="btn btn-primary">ارسال</button>
             </form>
         </div>
     </div>
 </div>
 
-{% endblock %}
+<!-- ==================== مودال ۳: افزودن عضو جدید (مخصوص مدیر پروژه) ==================== -->
+{% if request.user == project.owner %}
+<div class="modal-overlay" id="addMemberModal">
+    <div class="modal-box" style="max-width: 420px;">
+        <div class="modal-header">
+            <h3>افزودن عضو جدید به تیم</h3>
+            <button type="button" class="close-modal" onclick="closeModal('addMemberModal')">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'projects:add_member' project.pk %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="memberUsername">نام کاربری (Username)</label>
+                <input type="text" name="username" id="memberUsername" class="form-input" placeholder="مثلاً: ali_dev" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">افزودن به پروژه</button>
+        </form>
+    </div>
+</div>
 
-{% block extra_js %}<script src="{% static 'js/kanban.js' %}"></script>{% endblock %}
+<!-- ==================== مودال ۴: ویرایش پروژه (مخصوص مدیر پروژه) ==================== -->
+<div class="modal-overlay" id="editProjectModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>ویرایش اطلاعات پروژه</h3>
+            <button type="button" class="close-modal" onclick="closeModal('editProjectModal')">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'projects:edit_project' project.pk %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>عنوان پروژه</label>
+                {{ project_edit_form.title }}
+            </div>
+            <div class="form-group">
+                <label>توضیحات</label>
+                {{ project_edit_form.description }}
+            </div>
+            <div class="form-group form-grid-2">
+                <div>
+                    <label>وضعیت</label>
+                    {{ project_edit_form.status }}
+                </div>
+                <div>
+                    <label>مهلت تحویل</label>
+                    {{ project_edit_form.deadline }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label>اعضای تیم</label>
+                {{ project_edit_form.members }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">ذخیره تغییرات پروژه</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- ==================== مودال ۵: ویرایش وظیفه (تسک) ==================== -->
+<div class="modal-overlay" id="editTaskModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>ویرایش وظیفه</h3>
+            <button type="button" class="close-modal" onclick="closeModal('editTaskModal')">&times;</button>
+        </div>
+        <form method="POST" id="editTaskForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="editTaskTitle">عنوان وظیفه</label>
+                <input type="text" name="title" id="editTaskTitle" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label for="editTaskDescription">توضیحات</label>
+                <textarea name="description" id="editTaskDescription" class="form-input" rows="3"></textarea>
+            </div>
+            <div class="form-group form-grid-2">
+                <div>
+                    <label for="editTaskStatus">وضعیت</label>
+                    <select name="status" id="editTaskStatus" class="form-input">
+                        <option value="todo">برای انجام</option>
+                        <option value="in_progress">در حال انجام</option>
+                        <option value="review">در انتظار بررسی</option>
+                        <option value="done">انجام شده</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="editTaskPriority">اولویت</label>
+                    <select name="priority" id="editTaskPriority" class="form-input">
+                        <option value="low">کم</option>
+                        <option value="medium">متوسط</option>
+                        <option value="high">فوری</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group form-grid-2">
+                <div>
+                    <label for="editTaskAssignee">مسئول انجام</label>
+                    <select name="assigned_to" id="editTaskAssignee" class="form-input">
+                        <option value="">بدون مسئول</option>
+                        {% for member in task_form.assigned_to.field.queryset %}
+                            <option value="{{ member.id }}">{{ member.get_full_name|default:member.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="editTaskDueDate">مهلت انجام</label>
+                    <input type="date" name="due_date" id="editTaskDueDate" class="form-input">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="editTaskAttachment">تغییر فایل پیوست (اختیاری)</label>
+                <input type="file" name="attachment" id="editTaskAttachment" class="form-input">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">ذخیره تغییرات وظیفه</button>
+        </form>
+    </div>
+</div>
+
+<script src="{% static 'js/kanban.js' %}"></script>
+{% endblock %}

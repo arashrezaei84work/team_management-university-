@@ -113,7 +113,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ==================== منطق مودال جزئیات تسک و کامنت آنی ====================
     let activeTaskId = null;
-
+    let activeTaskData = null;
+    const openEditTaskBtn = document.getElementById('openEditTaskBtn');
+    const editTaskForm = document.getElementById('editTaskForm');
     const commentsList = document.getElementById('commentsList');
     const commentForm = document.getElementById('commentForm');
     const commentInput = document.getElementById('commentInput');
@@ -222,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const t = data.task;
+            activeTaskData = t;
             document.getElementById('detailTitle').textContent = t.title;
             document.getElementById('detailDescription').textContent = t.description;
             document.getElementById('detailStatusBadge').textContent = t.status;
@@ -323,6 +326,27 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (err) {
                 alert('خطا در بارگذاری فایل');
             }
+        });
+    }
+
+
+
+    // باز کردن مودال ویرایش تسک با اطلاعات تسک انتخاب‌شده
+    if (openEditTaskBtn && editTaskForm) {
+        openEditTaskBtn.addEventListener('click', () => {
+            if (!activeTaskData) return;
+
+            editTaskForm.action = `/tasks/edit/${activeTaskData.id}/`;
+            document.getElementById('editTaskTitle').value = activeTaskData.title || '';
+            document.getElementById('editTaskDescription').value = activeTaskData.raw_description || '';
+            document.getElementById('editTaskStatus').value = activeTaskData.status_code || 'todo';
+            document.getElementById('editTaskPriority').value = activeTaskData.priority || 'medium';
+            document.getElementById('editTaskAssignee').value = activeTaskData.assigned_to_id || '';
+            document.getElementById('editTaskDueDate').value = activeTaskData.due_date_iso || '';
+            document.getElementById('editTaskAttachment').value = '';
+
+            closeModal('taskDetailModal');
+            openModal('editTaskModal');
         });
     }
 });
